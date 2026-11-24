@@ -14,11 +14,35 @@ function FirefighterCard() {
   const isSuperAdmin = hasRole("ROLE_SUPER_ADMIN");
 
   const [isAdminChecked, setIsAdminChecked] = useState(false);
+  const [roleError, setRoleError] = useState("");
 
   const [error, setError] = useState(null);
+
   const changeIsRoleModalOpen = () => {
     setIsAdminChecked(firefighter.roles.includes("ROLE_ADMIN"));
     setIsRoleModalOpen(true);
+  };
+
+  const handleSaveRole = async () => {
+    setRoleError("");
+    const method = isAdminChecked ? "PUT" : "DELETE";
+
+    try {
+      const response = await apiFetch(`/api/firefighters/${id}/admin`, {
+        method,
+      });
+
+      if (!response.ok) {
+        setRoleError("Nie udało się zmienić roli");
+        return;
+      }
+
+      setIsRoleModalOpen(false);
+      // TODO: odświeżyć dane strażaka (zagadka z punktu 4)
+    } catch (error) {
+      console.error("Błąd zmiany roli:", error);
+      setRoleError("Wystąpił błąd połączenia");
+    }
   };
 
   useEffect(() => {
@@ -41,7 +65,7 @@ function FirefighterCard() {
   }, [id]);
 
   if (error) return <p className="text-red-400">{error}</p>;
-  if (!firefighter) return <p>Ładowanie...</p>;
+  if (!firefighter) return <p className="text-white">Ładowanie...</p>;
   return (
     <div className="p-6 text-gray-100">
       <h1 className="text-2xl font-bold">
@@ -92,8 +116,15 @@ function FirefighterCard() {
               />
               Administrator
             </label>
+            {roleError && <p className="mt-2 text-red-400">{roleError}</p>}
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={handleSaveRole}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Dodaj
+              </button>
               <button
                 onClick={() => setIsRoleModalOpen(false)}
                 className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
