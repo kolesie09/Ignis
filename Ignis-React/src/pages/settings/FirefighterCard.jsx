@@ -1,30 +1,42 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/api";
+import { useAuth } from "../../context/AuthContext";
+import { Button } from "@headlessui/react";
+import { Pencil } from "lucide-react";
 
 function FirefighterCard() {
   const { id } = useParams();
   const [firefighter, setFirefighter] = useState(null);
 
+  const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
+  const { hasRole } = useAuth();
+  const isSuperAdmin = hasRole("ROLE_SUPER_ADMIN");
+
+  const [isAdminChecked, setIsAdminChecked] = useState(false);
+
   const [error, setError] = useState(null);
-
-  const fetchFirefighter = async () => {
-    try {
-      const response = await apiFetch(`/api/firefighters/${id}`);
-      if (!response.ok) {
-        setError("Nie udało się pobrać danych strażaka");
-        return;
-      }
-
-      const data = await response.json();
-      setFirefighter(data);
-    } catch (error) {
-      console.error("Błąd pobierania strażaków:", error);
-      setError("Wystąpił błąd podczas pobierania danych");
-    }
+  const changeIsRoleModalOpen = () => {
+    setIsAdminChecked(firefighter.roles.includes("ROLE_ADMIN"));
+    setIsRoleModalOpen(true);
   };
 
   useEffect(() => {
+    const fetchFirefighter = async () => {
+      try {
+        const response = await apiFetch(`/api/firefighters/${id}`);
+        if (!response.ok) {
+          setError("Nie udało się pobrać danych strażaka");
+          return;
+        }
+
+        const data = await response.json();
+        setFirefighter(data);
+      } catch (error) {
+        console.error("Błąd pobierania strażaków:", error);
+        setError("Wystąpił błąd podczas pobierania danych");
+      }
+    };
     fetchFirefighter();
   }, [id]);
 
@@ -54,9 +66,44 @@ function FirefighterCard() {
           <dd>{firefighter.fireStation}</dd>
 
           <dt className="text-gray-400">Role</dt>
-          <dd>{firefighter.roles.join(", ")}</dd>
+          <dd>
+            {firefighter.roles.join(" , ")}
+            {isSuperAdmin && (
+              <Button
+                className="ml-2 align-middle"
+                onClick={changeIsRoleModalOpen}
+              >
+                <Pencil size={18} className="text-gray-400 hover:text-white " />
+              </Button>
+            )}
+          </dd>
         </dl>
       </div>
+      {isRoleModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+            <h2 className="text-xl font-bold">Zmiana roli</h2>
+
+            <label className="mt-4 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isAdminChecked}
+                onChange={(e) => setIsAdminChecked(e.target.checked)}
+              />
+              Administrator
+            </label>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={() => setIsRoleModalOpen(false)}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Anuluj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
