@@ -31,9 +31,33 @@ function FirefighterCard() {
   if (error) return <p className="text-red-400">{error}</p>;
   if (!firefighter) return <p>Ładowanie...</p>;
   return (
-    <h1>
-      Karta strażaka #{id} {firefighter.name}
-    </h1>
+    <div className="p-6 text-gray-100">
+      <h1 className="text-2xl font-bold">
+        {firefighter.name} {firefighter.lastname}
+      </h1>
+
+      <div className="mt-4 max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+        <dl className="grid grid-cols-[150px_1fr] gap-y-3">
+          <dt className="text-gray-400">Login</dt>
+          <dd>{firefighter.login}</dd>
+
+          <dt className="text-gray-400">Nick</dt>
+          <dd>{firefighter.nick}</dd>
+
+          <dt className="text-gray-400">E-mail</dt>
+          <dd>{firefighter.email}</dd>
+
+          <dt className="text-gray-400">Status</dt>
+          <dd>{firefighter.status}</dd>
+
+          <dt className="text-gray-400">Jednostka</dt>
+          <dd>{firefighter.fireStation}</dd>
+
+          <dt className="text-gray-400">Role</dt>
+          <dd>{firefighter.roles.join(", ")}</dd>
+        </dl>
+      </div>
+    </div>
   );
 }
 
