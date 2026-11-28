@@ -60,10 +60,10 @@ public class Card {
     @JoinColumn(name = "created_by_id", nullable = false)
     private Firefighter createdBy;
 
-    @JoinColumn(name = "parent_card_id")
-    private Long parentCard;
+    @Column(name = "parent_card_id")
+    private Long parentCardId;
 
-    @JoinColumn(name = "is_active")
+    @Column(name = "is_active")
     private Boolean isActive;
 
     public Card() {
@@ -81,7 +81,7 @@ public class Card {
             Firefighter commander,
             TypeCard typeCard,
             Firefighter createdBy,
-            Long parentCard,
+            Long parentCardId,
             Boolean isActive
     ) {
         this.departureNumber = departureNumber;
@@ -95,7 +95,7 @@ public class Card {
         this.commander = commander;
         this.typeCard = typeCard;
         this.createdBy = createdBy;
-        this.parentCard = parentCard;
+        this.parentCardId = parentCardId;
         this.isActive = isActive;
     }
 
@@ -147,8 +147,8 @@ public class Card {
         return createdBy;
     }
 
-    public Long getParentCard() {
-        return parentCard;
+    public Long getParentCardId() {
+        return parentCardId;
     }
 
     public Boolean getIsActive() {
