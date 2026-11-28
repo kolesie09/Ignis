@@ -38,7 +38,15 @@ function FirefighterCard() {
       }
 
       setIsRoleModalOpen(false);
-      // TODO: odświeżyć dane strażaka (zagadka z punktu 4)
+
+      const withoutAdmin = firefighter.roles.filter(
+        (role) => role !== "ROLE_ADMIN",
+      );
+      const newRoles = isAdminChecked
+        ? [...withoutAdmin, "ROLE_ADMIN"]
+        : withoutAdmin;
+
+      setFirefighter({ ...firefighter, roles: newRoles });
     } catch (error) {
       console.error("Błąd zmiany roli:", error);
       setRoleError("Wystąpił błąd połączenia");
