@@ -11,8 +11,10 @@ import com.ignis.API.dto.request.CreateFireStationRequest;
 import com.ignis.API.dto.response.FireStationResponse;
 import com.ignis.API.dto.response.MunicipalityResponse;
 import com.ignis.API.entity.FireStation;
+import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.Municipality;
 import com.ignis.API.repository.FireStationRepository;
+import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.MunicipalityRepository;
 
 // @Service – Spring sam tworzy jeden obiekt tej klasy (bean) i wstrzykuje go tam,
@@ -23,6 +25,7 @@ import com.ignis.API.repository.MunicipalityRepository;
 @Transactional(readOnly = true)
 public class FireStationService {
 
+    private final FirefighterRepository firefighterRepository;
     // Repozytoria = dostęp do tabel w bazie. "final" – ustawiane raz, w konstruktorze.
     private final FireStationRepository fireStationRepository;
     private final MunicipalityRepository municipalityRepository;
@@ -31,10 +34,12 @@ public class FireStationService {
     // i sam podaje tu gotowe repozytoria.
     public FireStationService(
             FireStationRepository fireStationRepository,
-            MunicipalityRepository municipalityRepository
+            MunicipalityRepository municipalityRepository,
+            FirefighterRepository firefighterRepository
     ) {
         this.fireStationRepository = fireStationRepository;
         this.municipalityRepository = municipalityRepository;
+        this.firefighterRepository = firefighterRepository;
     }
 
     // Zwraca wszystkie jednostki posortowane alfabetycznie po nazwie.
@@ -90,6 +95,19 @@ public class FireStationService {
 
         // Na zewnątrz oddajemy DTO, nigdy samą encję.
         return mapToResponse(savedFireStation);
+    }
+
+    public List<FireStationResponse> getAvailableFireStations(String login, boolean isSuperAdmin) {
+
+        if (isSuperAdmin) {
+            return getAllFireStations();
+
+        }
+
+        Firefighter firefighter = firefighterRepository.findByUserLogin(login)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono strażaka"));
+
+        return List.of(mapToResponse(firefighter.getFireStation()));
     }
 
     // Pomocnicza metoda: encja (obiekt bazodanowy) -> DTO (to, co widzi frontend).

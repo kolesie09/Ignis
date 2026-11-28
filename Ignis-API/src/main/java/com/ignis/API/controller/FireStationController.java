@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,6 +17,11 @@ import com.ignis.API.dto.response.FireStationResponse;
 import com.ignis.API.service.FireStationService;
 
 import jakarta.validation.Valid;
+
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.ignis.API.entity.FireStation;
+import com.ignis.API.security.SecurityUtils;
 
 @RestController
 @RequestMapping("/api/fire-stations")
@@ -51,4 +57,13 @@ public class FireStationController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    @GetMapping("/available")
+    public ResponseEntity<List<FireStationResponse>> getAvailableFireStations(Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        List<FireStationResponse> fireStations = fireStationService.getAvailableFireStations(authentication.getName(), isSuperAdmin);
+
+        return ResponseEntity.ok(fireStations);
+    }
+
 }
