@@ -2,11 +2,10 @@ package com.ignis.API.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 
 import com.ignis.API.dto.response.FirefighterResponse;
 import com.ignis.API.entity.Firefighter;
@@ -27,14 +26,15 @@ public class FirefighterService {
     private final FireStationRepository fireStationRepository;
     private final FirefighterStatusRepository firefighterStatusRepository;
     private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
 
-    public FirefighterService(FirefighterRepository firefighterRepository, FireStationRepository fireStationRepository, FirefighterStatusRepository firefighterStatusRepository, RoleRepository roleRepository) {
+    public FirefighterService(FirefighterRepository firefighterRepository, FireStationRepository fireStationRepository, FirefighterStatusRepository firefighterStatusRepository, RoleRepository roleRepository, UserRepository userRepository) {
         this.firefighterRepository = firefighterRepository;
         this.fireStationRepository = fireStationRepository;
         this.firefighterStatusRepository = firefighterStatusRepository;
         this.roleRepository = roleRepository;
+        this.userRepository = userRepository;
     }
-    // Metoda pomocnicza do mapowania encji Firefighter na DTO FirefighterResponse
 
     private FirefighterResponse mapToResponse(Firefighter firefighter) {
         User user = firefighter.getUser();
@@ -165,6 +165,31 @@ public class FirefighterService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie znaleziono statusu"));
 
         candidatFirefighter.changeStatus(firefighterStatus);
+
+    }
+
+    @Transactional
+    public void rejectFirefighter(Long firefighterId, String adminLogin, boolean isSuperAdmin) {
+        Firefighter candidatFirefighter = firefighterRepository.findById(firefighterId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono kandydata"));
+        if (!isSuperAdmin) {
+            Firefighter adminFirefighter = firefighterRepository.findByUserLogin(adminLogin)
+                    .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + adminLogin));
+
+            Long adminStation = adminFirefighter.getFireStation().getId();
+            if (!candidatFirefighter.getFireStation().getId().equals(adminStation)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono kandydata");
+            }
+        }
+
+        if (candidatFirefighter.getUser().isActive()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Strażak jest już aktywny");
+        }
+
+        User candidatUser = candidatFirefighter.getUser();
+
+        firefighterRepository.delete(candidatFirefighter);
+        userRepository.delete(candidatUser);
 
     }
 

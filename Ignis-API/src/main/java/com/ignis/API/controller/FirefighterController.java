@@ -19,6 +19,7 @@ import com.ignis.API.security.SecurityUtils;
 import com.ignis.API.service.FirefighterService;
 
 import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
@@ -64,6 +65,15 @@ public class FirefighterController {
         Long statusId = request.firefighterStatusId();
         boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         firefighterService.approveFirefighter(id, statusId, authentication.getName(), isSuperAdmin);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reject")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> patchRejectCandidat(@PathVariable Long id, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        firefighterService.rejectFirefighter(id, authentication.getName(), isSuperAdmin);
+
         return ResponseEntity.noContent().build();
     }
 
