@@ -5,8 +5,8 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
+import com.ignis.API.entity.FireStation;
 
 public interface FirefighterRepository extends JpaRepository<Firefighter, Long> {
 

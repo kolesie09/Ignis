@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -21,6 +23,10 @@ public class Garage {
     @Column(name = "places")
     private Integer places;
 
+    @ManyToOne
+    @JoinColumn(name = "fire_station_id", nullable = false)
+    private FireStation fireStation;
+
     public Long getId() {
         return id;
     }
@@ -31,5 +37,9 @@ public class Garage {
 
     public Integer getPlaces() {
         return places;
+    }
+
+    public FireStation getFireStation() {
+        return fireStation;
     }
 }
