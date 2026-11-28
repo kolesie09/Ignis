@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, UserPlus, Plus, User } from "lucide-react";
+import { ArrowLeft, UserPlus, Plus, User, Minus } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext.jsx";
 
@@ -12,6 +12,7 @@ export default function Invitations() {
   const [pendingFirefighters, setPendingFirefighters] = useState([]);
   const [loadingPending, setLoadingPending] = useState(true);
   const isSuperAdmin = hasRole("ROLE_SUPER_ADMIN");
+  const [rejectingFirefighter, setRejectingFirefighter] = useState(null);
 
   const [fireStations, setFireStations] = useState([]);
   const [selectedFireStationId, setSelectedFireStationId] = useState("");
@@ -136,8 +137,38 @@ export default function Invitations() {
         ),
       );
 
-      setSuccess(`Strażak został zaakceptowany`);
+      setSuccess(`Kandydat został zaakceptowany`);
       handleCloseApprove();
+    } catch (error) {
+      setError(error.message);
+    }
+  };
+
+  const handleReject = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${rejectingFirefighter.id}/reject`,
+        {
+          method: "PATCH",
+        },
+      );
+      if (!response.ok) {
+        const message = await readErrorMessage(response);
+        throw new Error(message);
+      }
+
+      setPendingFirefighters((prev) =>
+        prev.filter(
+          (firefighter) => rejectingFirefighter.id !== firefighter.id,
+        ),
+      );
+
+      setSuccess(`Kandydat został odrzucony`);
+      setRejectingFirefighter(null);
     } catch (error) {
       setError(error.message);
     }
@@ -508,17 +539,58 @@ export default function Invitations() {
                     onClick={() => setApprovingFirefighter(firefighter)}
                     className="inline-flex items-center
                         justify-center gap-2 rounded-lg
+                        bg-green-600 px-4 py-2.5
+                        font-semibold text-white transition
+                        hover:bg-green-700
+                        disabled:cursor-not-allowed
+                        disabled:opacity-60"
+                  >
+                    <Plus size={19} />
+                    Akceptuj
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRejectingFirefighter(firefighter)}
+                    className="inline-flex items-center
+                        justify-center gap-2 rounded-lg
                         bg-red-600 px-4 py-2.5
                         font-semibold text-white transition
                         hover:bg-red-700
                         disabled:cursor-not-allowed
                         disabled:opacity-60"
                   >
-                    <Plus size={19} />
-                    Akcpetuj
+                    <Minus size={19} />
+                    Odrzuć
                   </button>
                 </article>
               ))}
+            </div>
+          )}
+          {rejectingFirefighter && ( // Warstwa 1: tło na cały ekran, przyciemnione, wyśrodkowuje okienko
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 ">
+              <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg">
+                <h2 className="text-center font-semibold text-xl">
+                  Czy na pewno chcesz odrzucić kandydata ?
+                </h2>
+                <p className="text-center mb-3 text-sm">
+                  Odrzucenie kandydata usunie wszystkie dane o nim
+                </p>
+                <form onSubmit={handleReject}>
+                  <button
+                    type="submit"
+                    className="w-full rounded-lg bg-red-600 px-4 py-2.5 font-medium text-white transition hover:bg-red-700 mb-2.5"
+                  >
+                    Tak
+                  </button>
+                </form>
+                <button
+                  type="button"
+                  className="w-full rounded-lg bg-slate-200 text-slate-900 hover:bg-slate-300 px-4 py-2.5 font-medium transition  mb-2.5"
+                  onClick={() => setRejectingFirefighter(null)}
+                >
+                  Nie
+                </button>
+              </div>
             </div>
           )}
           {approvingFirefighter && (
