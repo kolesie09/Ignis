@@ -1,14 +1,13 @@
 import { Menu, Search, Bell, User, LogOut } from "lucide-react";
 import { Button } from "../components/Button.jsx";
 import React, { useState, useRef, useEffect } from "react";
-import { apiFetch } from "../api/api.js";
+
+import { useFireStation } from "../context/FireStationContext.jsx";
 
 export default function Header({ handleLogout, onMenuClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { fireStations, error, selectedFireStationId, selectFireStation } =
     useFireStation();
-
-  const [selectFireStationId, setSelectFireStationId] = useState("");
 
   const menuRef = useRef(null);
 
@@ -32,8 +31,8 @@ export default function Header({ handleLogout, onMenuClick }) {
         />
         {fireStations.length > 1 ? (
           <select
-            value={selectFireStationId}
-            onChange={(e) => setSelectFireStationId(e.target.value)}
+            value={selectedFireStationId}
+            onChange={(e) => selectFireStation(e.target.value)}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-lg font-bold text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           >
             {fireStations.map((fireStation) => (
