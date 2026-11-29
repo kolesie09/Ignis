@@ -29,7 +29,6 @@ public class VehicleController {
 
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> getVehicles(@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
-        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
         List<VehicleResponse> vehicles = vehicleService.getVehicles(fireStation.getId());
