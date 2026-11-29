@@ -18,6 +18,50 @@ function FirefighterCard() {
 
   const [error, setError] = useState(null);
 
+  const [drivingLicences, setDrivingLicences] = useState([]);
+  const [licencesForEmergency, setLicencesForEmergency] = useState([]);
+
+  useEffect(() => {
+    const fetchDrivinglicence = async () => {
+      try {
+        const response = await apiFetch(
+          `/api/firefighters/${id}/driving-licences`,
+        );
+        if (!response.ok) {
+          setError("Nie udało się pobrać danych strażaka");
+          return;
+        }
+
+        const data = await response.json();
+        setDrivingLicences(data);
+      } catch (error) {
+        console.error("Błąd pobierania prawa jazdy strażaka:", error);
+        setError("Wystąpił błąd podczas pobierania danych");
+      }
+    };
+
+    const fetchLicencesForEmergency = async () => {
+      try {
+        const response = await apiFetch(
+          `/api/firefighters/${id}/licences-for-emergency`,
+        );
+        if (!response.ok) {
+          setError("Nie udało się pobrać danych strażaka");
+          return;
+        }
+
+        const data = await response.json();
+        setLicencesForEmergency(data);
+      } catch (error) {
+        console.error("Błąd pobierania prawa jazdy strażaka:", error);
+        setError("Wystąpił błąd podczas pobierania danych");
+      }
+    };
+
+    fetchDrivinglicence();
+    fetchLicencesForEmergency();
+  }, [id]);
+
   const changeIsRoleModalOpen = () => {
     setIsAdminChecked(firefighter.roles.includes("ROLE_ADMIN"));
     setIsRoleModalOpen(true);
@@ -110,6 +154,9 @@ function FirefighterCard() {
             )}
           </dd>
         </dl>
+
+        <pre>{JSON.stringify(drivingLicences)}</pre>
+        <pre>{JSON.stringify(licencesForEmergency)}</pre>
       </div>
       {isRoleModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/60">
