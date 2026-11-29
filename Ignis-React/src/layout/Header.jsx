@@ -5,8 +5,9 @@ import { apiFetch } from "../api/api.js";
 
 export default function Header({ handleLogout, onMenuClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [fireStations, setFireStations] = useState([]);
-  const [error, setError] = useState("");
+  const { fireStations, error, selectedFireStationId, selectFireStation } =
+    useFireStation();
+
   const [selectFireStationId, setSelectFireStationId] = useState("");
 
   const menuRef = useRef(null);
@@ -20,30 +21,6 @@ export default function Header({ handleLogout, onMenuClick }) {
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const loadFireStations = async () => {
-      try {
-        setError("");
-
-        // apiFetch sam dokleja token JWT do nagłówka Authorization.
-        const response = await apiFetch("/api/fire-stations/available");
-
-        // response.ok === true tylko dla statusów 200–299.
-        if (!response.ok) {
-          throw new Error("Nie udało się pobrać jednostek");
-        }
-
-        const data = await response.json();
-        setFireStations(data);
-      } catch (error) {
-        setError(error.message);
-      }
-    };
-
-    loadFireStations();
-    setSelectFireStationId(fireStations[0]?.name);
   }, []);
 
   return (
