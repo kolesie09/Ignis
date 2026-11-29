@@ -55,6 +55,7 @@ public class LicenceService {
         return drivingLicenceRepository.findAllByUserId(firefighter.getUser().getId()).stream().map(drivingLicence -> new DrivingLicenceResponse(
                 drivingLicence.getId(),
                 drivingLicence.getTypeOfDrivingLicence().getName(),
+                drivingLicence.getTypeOfDrivingLicence().getId(),
                 drivingLicence.getObtain(),
                 drivingLicence.getRenewal()
         )).toList();
