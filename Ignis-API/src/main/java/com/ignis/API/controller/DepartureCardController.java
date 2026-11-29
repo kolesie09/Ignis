@@ -57,16 +57,20 @@ public class DepartureCardController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DepartureCardDetailsResponse> getCardDetails(@PathVariable Long id) {
-        return ResponseEntity.ok(departureCardService.getCardDetails(id));
+    public ResponseEntity<DepartureCardDetailsResponse> getCardDetails(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        return ResponseEntity.ok(departureCardService.getCardDetails(id, fireStation.getId()));
     }
 
     @PostMapping("/{id}/revision")
-    public ResponseEntity<DepartureCardResponse> createCardRevision(@PathVariable("id") Long parentCardId, @Valid @RequestBody DepartureCardRequest request, Authentication authentication) {
+    public ResponseEntity<DepartureCardResponse> createCardRevision(@PathVariable("id") Long parentCardId, @Valid @RequestBody DepartureCardRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
         // Pobierz login użytkownika z obiektu Authentication
         String login = authentication.getName();
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
         // Wywołaj metodę serwisu, przekazując login użytkownika
-        DepartureCardResponse response = departureCardService.createCardRevision(parentCardId, request, login);
+        DepartureCardResponse response = departureCardService.createCardRevision(parentCardId, request, login, fireStation.getId());
 
         return ResponseEntity.ok(response);
 

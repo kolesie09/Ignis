@@ -273,9 +273,13 @@ public class DepartureCardService {
     }
 
     // Metoda do pobierania szczegółów karty wyjazdu
-    public DepartureCardDetailsResponse getCardDetails(Long cardId) {
+    public DepartureCardDetailsResponse getCardDetails(Long cardId, Long fireStationId) {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
+
+        if (!card.getFireStation().getId().equals(fireStationId)) {
+            throw new ResourceNotFoundException("Nie znaleziono karty wyjazdu.");
+        }
 
         City city = card.getPlace().getCity();
         Street street = card.getPlace().getStreet();
@@ -346,10 +350,14 @@ public class DepartureCardService {
 
     // Metoda do tworzenia rewizji karty wyjazdu
     @Transactional
-    public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login) {
+    public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login, Long fireStationId) {
 
         Card parentCard = cardRepository.findById(parentCardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
+                
+                if (!parentCard.getFireStation().getId().equals(fireStationId)) {
+            throw new ResourceNotFoundException("Nie znaleziono karty wyjazdu.");
+        }
 
         if (!parentCard.getIsActive()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ta karta została już poprawiona. Odśwież stronę i edytuj aktualną wersję.");
