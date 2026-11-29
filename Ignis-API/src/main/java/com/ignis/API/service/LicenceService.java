@@ -30,13 +30,23 @@ public class LicenceService {
         this.licenceForEmergencyRepository = licenceForEmergencyRepository;
     }
 
-    public List<DrivingLicenceResponse> getDrivingLicences(Long firefighterId, FireStation fireStation) {
+    private Firefighter findFirefighterInStation(Long firefighterId, FireStation fireStation)
+    {
+
         Firefighter firefighter = firefighterRepository.findById(firefighterId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono strażaka"));
 
         if (!firefighter.getFireStation().getId().equals(fireStation.getId())) {
             throw new ResourceNotFoundException("Nie znaleziono strażaka");
         }
+
+        return firefighter;
+
+    }
+
+    public List<DrivingLicenceResponse> getDrivingLicences(Long firefighterId, FireStation fireStation) {
+        
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
 
         return drivingLicenceRepository.findAllByUserId(firefighter.getUser().getId()).stream().map(drivingLicence -> new DrivingLicenceResponse(
                 drivingLicence.getId(),
@@ -48,12 +58,7 @@ public class LicenceService {
 
     public List<LicenceForEmergencyResponse> getLicencesForEmergency(Long firefighterId, FireStation fireStation)
     {
-        Firefighter firefighter = firefighterRepository.findById(firefighterId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono strażaka"));
-
-        if (!firefighter.getFireStation().getId().equals(fireStation.getId())) {
-            throw new ResourceNotFoundException("Nie znaleziono strażaka");
-        }
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
 
         return licenceForEmergencyRepository.findAllByUserId(firefighter.getUser().getId()).stream().map(licenceForEmergency -> new LicenceForEmergencyResponse(
             licenceForEmergency.getId(),
