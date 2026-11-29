@@ -153,10 +153,28 @@ function FirefighterCard() {
               </Button>
             )}
           </dd>
-        </dl>
 
-        <pre>{JSON.stringify(drivingLicences)}</pre>
-        <pre>{JSON.stringify(licencesForEmergency)}</pre>
+          <dt className="text-gray-400">Prawo jazdy</dt>
+          <dd>
+            {drivingLicences.length > 0
+              ? drivingLicences.map((licenced) => licenced.typeName).join(", ")
+              : "brak"}
+            <Button className="ml-2 align-middle">
+              <Pencil size={18} className="text-gray-400 hover:text-white " />
+            </Button>
+          </dd>
+          <dt className="text-gray-400">Wkładka na pojazdy uprzywilejowane</dt>
+          <dd>
+            {licencesForEmergency.length > 0
+              ? licencesForEmergency
+                  .map((licencee) => licencee.licenceNumber)
+                  .join(", ")
+              : "brak"}
+            <Button className="ml-2 align-middle">
+              <Pencil size={18} className="text-gray-400 hover:text-white " />
+            </Button>
+          </dd>
+        </dl>
       </div>
       {isRoleModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/60">
