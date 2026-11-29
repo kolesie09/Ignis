@@ -50,6 +50,8 @@ export const FireStationProvider = ({ children }) => {
 
     if (!authenticated) {
       setFireStations([]);
+      setSelectedFireStationId("");
+      localStorage.removeItem("fireStationId");
       return;
     }
     loadFireStations();
