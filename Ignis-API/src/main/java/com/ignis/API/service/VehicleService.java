@@ -25,24 +25,13 @@ public class VehicleService {
         this.firefighterRepository = firefighterRepository;
     }
 
-    public List<VehicleResponse> getVehicles(String login, boolean isSuperAdmin) {
-        List<Garage> vehicles;
-
-        if (isSuperAdmin) {
-            vehicles = garageRepository.findAll();
-        } else {
-            Firefighter currentFirefighter = firefighterRepository.findByUserLogin(login)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie odnaleziono strażaka o takim loginie"));
-
-            vehicles = garageRepository.findByFireStationId(currentFirefighter.getFireStation().getId());
-
-        }
-
-        return vehicles.stream().map(vehicle -> new VehicleResponse(
-                vehicle.getId(),
-                vehicle.getCarOperationalNumber(),
-                vehicle.getPlaces()
-        )).toList();
+    public List<VehicleResponse> getVehicles(Long fireStationId) {
+        return garageRepository.findByFireStationId(fireStationId).stream()
+                .map(vehicle -> new VehicleResponse(
+                        vehicle.getId(),
+                        vehicle.getCarOperationalNumber(),
+                        vehicle.getPlaces()
+                )).toList();
     }
 
 }

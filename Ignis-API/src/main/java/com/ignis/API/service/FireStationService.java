@@ -3,6 +3,7 @@ package com.ignis.API.service;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,6 +17,7 @@ import com.ignis.API.entity.Municipality;
 import com.ignis.API.repository.FireStationRepository;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.MunicipalityRepository;
+import com.ignis.API.security.SecurityUtils;
 
 // @Service – Spring sam tworzy jeden obiekt tej klasy (bean) i wstrzykuje go tam,
 // gdzie jest potrzebny (np. do FireStationController).
@@ -124,5 +126,25 @@ public class FireStationService {
                         fireStation.getMunicipality().getName()
                 )
         );
+    }
+
+    public FireStation resolveFireStation(Authentication authentication, Long requestedId) {
+        if (SecurityUtils.isSuperAdmin(authentication)) {
+            if (requestedId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wybierz jednostkę");
+            }
+            return fireStationRepository.findById(requestedId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono jednostki"));
+        } else {
+            Firefighter firefighter = firefighterRepository.findByUserLogin(authentication.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono strażaka"));
+
+            FireStation ownStation = firefighter.getFireStation();
+            if (requestedId != null && !ownStation.getId().equals(requestedId)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nie należysz do tej jednostki");
+            }
+
+            return ownStation;
+        }
     }
 }

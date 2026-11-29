@@ -14,14 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.CreateFireStationRequest;
 import com.ignis.API.dto.response.FireStationResponse;
+import com.ignis.API.security.SecurityUtils;
 import com.ignis.API.service.FireStationService;
 
 import jakarta.validation.Valid;
-
-import org.springframework.web.bind.annotation.RequestParam;
-
-import com.ignis.API.entity.FireStation;
-import com.ignis.API.security.SecurityUtils;
 
 @RestController
 @RequestMapping("/api/fire-stations")
