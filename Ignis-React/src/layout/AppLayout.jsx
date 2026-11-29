@@ -3,10 +3,12 @@ import Sidebar from "./Sidebar.jsx";
 import Header from "./Header.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Outlet, useNavigate } from "react-router-dom";
+import { useFireStation } from "../context/FireStationContext.jsx";
 
 export default function AppLayout({ handleLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, _setDarkMode] = useState(true);
+  const { selectedFireStationId } = useFireStation();
 
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -35,7 +37,7 @@ export default function AppLayout({ handleLogout }) {
 
         <div className="p-1 md:p-4 flex-1 overflow-auto ">
           {/* 2. TU WSTAWIAMY OUTLET - tutaj wpadną Twoje podstrony */}
-          <Outlet />
+          <Outlet key={selectedFireStationId} />
         </div>
       </main>
     </div>
