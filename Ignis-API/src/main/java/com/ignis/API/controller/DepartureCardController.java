@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,7 +16,9 @@ import com.ignis.API.dto.request.DepartureCardRequest;
 import com.ignis.API.dto.response.DepartureCardDetailsResponse;
 import com.ignis.API.dto.response.DepartureCardHistoryResponse;
 import com.ignis.API.dto.response.DepartureCardResponse;
+import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.DepartureCardService;
+import com.ignis.API.service.FireStationService;
 
 import jakarta.validation.Valid;
 
@@ -23,22 +26,26 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/departure-cards")
 public class DepartureCardController {
 
+    private final FireStationService fireStationService;
     private final DepartureCardService departureCardService;
 
-    public DepartureCardController(DepartureCardService departureCardService) {
+    public DepartureCardController(DepartureCardService departureCardService, FireStationService fireStationService) {
         this.departureCardService = departureCardService;
+        this.fireStationService = fireStationService;
     }
 
     @PostMapping
     public ResponseEntity<DepartureCardResponse> createDepartureCard(
             @Valid
             @RequestBody DepartureCardRequest request,
-            Authentication authentication
+            Authentication authentication,
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId
     ) {
         String login = authentication.getName();
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
         return ResponseEntity.ok(
-                departureCardService.createDepartureCard(request, login)
+                departureCardService.createDepartureCard(request, login, fireStation)
         );
     }
 

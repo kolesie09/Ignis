@@ -20,6 +20,7 @@ import com.ignis.API.entity.Card;
 import com.ignis.API.entity.City;
 import com.ignis.API.entity.EmailSend;
 import com.ignis.API.entity.EmailStatus;
+import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.FirefighterActionRole;
 import com.ignis.API.entity.Garage;
@@ -98,7 +99,7 @@ public class DepartureCardService {
 
     // Metoda do tworzenia karty wyjazdu
     @Transactional
-    public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login) {
+    public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login, FireStation fireStation) {
 
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -149,6 +150,7 @@ public class DepartureCardService {
                 commander,
                 typeCard,
                 createdBy,
+                fireStation,
                 null,
                 true
         );
@@ -413,6 +415,7 @@ public class DepartureCardService {
                 commander,
                 typeCard,
                 createdBy,
+                parentCard.getFireStation(),
                 parentCard.getId(),
                 true
         );

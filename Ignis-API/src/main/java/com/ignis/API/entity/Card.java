@@ -60,6 +60,10 @@ public class Card {
     @JoinColumn(name = "created_by_id", nullable = false)
     private Firefighter createdBy;
 
+    @ManyToOne
+    @JoinColumn(name = "fire_station_id", nullable = false)
+    private FireStation fireStation;
+
     @Column(name = "parent_card_id")
     private Long parentCardId;
 
@@ -81,6 +85,7 @@ public class Card {
             Firefighter commander,
             TypeCard typeCard,
             Firefighter createdBy,
+            FireStation fireStation,
             Long parentCardId,
             Boolean isActive
     ) {
@@ -95,6 +100,7 @@ public class Card {
         this.commander = commander;
         this.typeCard = typeCard;
         this.createdBy = createdBy;
+        this.fireStation = fireStation;
         this.parentCardId = parentCardId;
         this.isActive = isActive;
     }
@@ -145,6 +151,10 @@ public class Card {
 
     public Firefighter getCreatedBy() {
         return createdBy;
+    }
+
+    public FireStation getFireStation() {
+        return fireStation;
     }
 
     public Long getParentCardId() {
