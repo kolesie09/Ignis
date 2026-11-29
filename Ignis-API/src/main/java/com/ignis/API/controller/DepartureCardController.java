@@ -50,8 +50,10 @@ public class DepartureCardController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DepartureCardHistoryResponse>> getCardHistory() {
-        return ResponseEntity.ok(departureCardService.getCardHistory());
+    public ResponseEntity<List<DepartureCardHistoryResponse>> getCardHistory(@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        return ResponseEntity.ok(departureCardService.getCardHistory(fireStation.getId()));
     }
 
     @GetMapping("/{id}")

@@ -8,5 +8,5 @@ import com.ignis.API.entity.Card;
 
 public interface CardRepository extends JpaRepository<Card, Long> {
 
-    List<Card> findByIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc();
+    List<Card> findByFireStationIdAndIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc(Long fireStationId);
 }

@@ -236,8 +236,8 @@ public class DepartureCardService {
     }
 
     // Metoda do pobierania historii kart wyjazdu
-    public List<DepartureCardHistoryResponse> getCardHistory() {
-        List<Card> cards = cardRepository.findByIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc();
+    public List<DepartureCardHistoryResponse> getCardHistory(Long fireStationId) {
+        List<Card> cards = cardRepository.findByFireStationIdAndIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc(fireStationId);
 
         return cards.stream().map(card -> {
             String cityName = card.getPlace().getCity().getName();
