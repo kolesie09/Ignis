@@ -27,7 +27,6 @@ import com.ignis.API.service.LicenceService;
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 
@@ -127,6 +126,9 @@ public class FirefighterController {
 
         return ResponseEntity.ok(licenceForEmergency);
     }
+
+    
+    
     
     
 }

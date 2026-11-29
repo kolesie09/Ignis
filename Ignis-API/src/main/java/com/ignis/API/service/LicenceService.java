@@ -8,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
+import com.ignis.API.dto.response.TypeOfDrivingLicenceResponse;
 import com.ignis.API.entity.DrivingLicence;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
@@ -16,18 +17,21 @@ import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.DrivingLicenceRepository;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.LicenceForEmergencyRepository;
+import com.ignis.API.repository.TypeOfDrivingLicenceRepository;
 
 @Service
 public class LicenceService {
 
+    private final TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository;
     private final FirefighterRepository firefighterRepository;
     private final DrivingLicenceRepository drivingLicenceRepository;
     private final LicenceForEmergencyRepository licenceForEmergencyRepository;
 
-    public LicenceService(FirefighterRepository firefighterRepository, DrivingLicenceRepository drivingLicenceRepository, LicenceForEmergencyRepository licenceForEmergencyRepository) {
+    public LicenceService(FirefighterRepository firefighterRepository, DrivingLicenceRepository drivingLicenceRepository, LicenceForEmergencyRepository licenceForEmergencyRepository, TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository) {
         this.firefighterRepository = firefighterRepository;
         this.drivingLicenceRepository = drivingLicenceRepository;
         this.licenceForEmergencyRepository = licenceForEmergencyRepository;
+        this.typeOfDrivingLicenceRepository = typeOfDrivingLicenceRepository;
     }
 
     private Firefighter findFirefighterInStation(Long firefighterId, FireStation fireStation)
@@ -65,5 +69,10 @@ public class LicenceService {
             licenceForEmergency.getLicenceNumber(),
             licenceForEmergency.getObtain(),
             licenceForEmergency.getRenewal())).toList();
+    }
+
+    public List<TypeOfDrivingLicenceResponse> getTypeOfDrivingLicence()
+    {
+        return typeOfDrivingLicenceRepository.findAll().stream().map(typeLicence -> new TypeOfDrivingLicenceResponse(typeLicence.getId(), typeLicence.getName())).toList();
     }
 }
