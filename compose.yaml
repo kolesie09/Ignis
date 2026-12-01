@@ -1,0 +1,30 @@
+name: ignis
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ignis
+      MARIADB_USER: ignis
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+  api:
+    build: ./Ignis-API
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mariadb://db:3306/ignis
+      DB_USERNAME: ignis
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_URL: https://ignis.center
+      CORS_ALLOWED_ORIGINS: https://ignis.center
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  db-data:
