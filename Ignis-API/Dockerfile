@@ -1,0 +1,16 @@
+# ---------- Etap 1: build ----------
+FROM maven:3.9-eclipse-temurin-26 AS build
+WORKDIR /app
+
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
+
+COPY src ./src
+RUN mvn -q package -DskipTests
+
+# ---------- Etap 2: run ----------
+FROM eclipse-temurin:26-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","app.jar"]
