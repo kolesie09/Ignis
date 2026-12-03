@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.ignis.API.dto.request.LicenceForEmergencyRequest;
 import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
 import com.ignis.API.dto.response.TypeOfDrivingLicenceResponse;
@@ -115,5 +116,24 @@ public class LicenceService {
 
 
 
+    }
+
+    @Transactional
+    public void addLicenceForEmergency(Long firefighterId, LicenceForEmergencyRequest request, FireStation fireStation, String login)
+    {
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+
+        User user = firefighter.getUser();
+
+         User admin = userRepository.findByLogin(login)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika"));
+
+        if (!request.renewal().isAfter(request.obtain()))
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data zakończenia musi być późniejsza niż data otrzymania");
+        }
+
+
+        licenceForEmergencyRepository.save(new LicenceForEmergency(user, request.licenceNumber(), request.obtain(), request.renewal(), admin));
     }
 }
