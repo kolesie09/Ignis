@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,10 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.ApproveFirefighterRequest;
 import com.ignis.API.dto.request.DrivingLicencesRequest;
+import com.ignis.API.dto.request.LicenceForEmergencyRequest;
 import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.FirefighterResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
 import com.ignis.API.entity.FireStation;
+import com.ignis.API.repository.FireStationRepository;
 import com.ignis.API.security.SecurityUtils;
 import com.ignis.API.service.FireStationService;
 import com.ignis.API.service.FirefighterService;
@@ -27,7 +31,6 @@ import com.ignis.API.service.LicenceService;
 
 import jakarta.validation.Valid;
 
-import org.springframework.web.bind.annotation.PutMapping;
 
 
 
@@ -35,14 +38,17 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping("/api/firefighters")
 public class FirefighterController {
 
+    private final FireStationRepository fireStationRepository;
     private final FirefighterService firefighterService;
     private final FireStationService fireStationService;
     private final LicenceService licenceService;
+    
 
-    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService) {
+    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService, FireStationRepository fireStationRepository) {
         this.firefighterService = firefighterService;
         this.fireStationService = fireStationService;
         this.licenceService = licenceService;
+        this.fireStationRepository = fireStationRepository;
     }
 
     @GetMapping
@@ -138,7 +144,27 @@ public class FirefighterController {
       return ResponseEntity.noContent().build();
     }
     
+
+    @PostMapping("/{id}/licences-for-emergency")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> postLicencesForEmergency(@PathVariable Long id, @Valid @RequestBody LicenceForEmergencyRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        licenceService.addLicenceForEmergency(id, request, fireStation, authentication.getName());
+        
+        return ResponseEntity.noContent().build();
+    }
     
+    @DeleteMapping("/{id}/licences-for-emergency/{licenceId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteLicencesForEmergency(@PathVariable Long id, @PathVariable Long licenceId, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication )
+    {
+        
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        licenceService.deleteLicenceForEmergency(id, licenceId, fireStation);
+        return ResponseEntity.noContent().build();
+    }
     
     
 }
