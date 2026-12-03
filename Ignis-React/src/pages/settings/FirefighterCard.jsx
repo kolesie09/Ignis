@@ -21,6 +21,11 @@ function FirefighterCard() {
   const [drivingLicences, setDrivingLicences] = useState([]);
   const [licencesForEmergency, setLicencesForEmergency] = useState([]);
 
+  const [isLicencesModalOpen, setIsLicencesModalOpen] = useState(false);
+  const [licenceTypes, setLicenceTypes] = useState([]);
+  const [selectedTypeIds, setSelectedTypeIds] = useState([]);
+  const [licenceError, setLicenceError] = useState("");
+
   useEffect(() => {
     const fetchDrivinglicence = async () => {
       try {
@@ -116,6 +121,26 @@ function FirefighterCard() {
     fetchFirefighter();
   }, [id]);
 
+  const openLicencesModal = async () => {
+    setLicenceError("");
+    setIsLicencesModalOpen(true);
+    try {
+      const response = await apiFetch("/api/driving-licence-types");
+      if (!response.ok) {
+        setLicenceError("Nie udało się pobrać typów praw jazdy");
+        return;
+      }
+
+      const data = await response.json();
+      setLicenceTypes(data);
+
+      setSelectedTypeIds(drivingLicences.map((licence) => licence.typeId));
+    } catch (error) {
+      console.error("Błąd pobierania typów praw jazdy:", error);
+      setLicenceError("Wystąpił błąd podczas pobierania danych");
+    }
+  };
+
   if (error) return <p className="text-red-400">{error}</p>;
   if (!firefighter) return <p className="text-white">Ładowanie...</p>;
   return (
@@ -159,7 +184,7 @@ function FirefighterCard() {
             {drivingLicences.length > 0
               ? drivingLicences.map((licenced) => licenced.typeName).join(", ")
               : "brak"}
-            <Button className="ml-2 align-middle">
+            <Button onClick={openLicencesModal} className="ml-2 align-middle">
               <Pencil size={18} className="text-gray-400 hover:text-white " />
             </Button>
           </dd>
@@ -200,6 +225,56 @@ function FirefighterCard() {
               </button>
               <button
                 onClick={() => setIsRoleModalOpen(false)}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Anuluj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {isLicencesModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+            <h2 className="text-xl font-bold">Kategorie prawa jazdy</h2>
+            {licenceError && (
+              <p className="mt-2 text-red-400">{licenceError}</p>
+            )}
+            <div className="mt-4">
+              {licenceTypes.map((type) => (
+                <label key={type.id} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedTypeIds.includes(type.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedTypeIds([...selectedTypeIds, type.id]);
+                      } else {
+                        setSelectedTypeIds(
+                          selectedTypeIds.filter(
+                            (typeId) => typeId !== type.id,
+                          ),
+                        );
+                      }
+                    }}
+                  />
+                  {type.name}
+                </label>
+              ))}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  // Handle saving selected licences here
+                  setIsLicencesModalOpen(false);
+                }}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Zapisz
+              </button>
+              <button
+                onClick={() => setIsLicencesModalOpen(false)}
                 className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
               >
                 Anuluj
