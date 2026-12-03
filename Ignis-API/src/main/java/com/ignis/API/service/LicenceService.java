@@ -13,25 +13,32 @@ import com.ignis.API.entity.DrivingLicence;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.LicenceForEmergency;
+import com.ignis.API.entity.TypeOfDrivingLicence;
+import com.ignis.API.entity.User;
 import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.DrivingLicenceRepository;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.LicenceForEmergencyRepository;
 import com.ignis.API.repository.TypeOfDrivingLicenceRepository;
+import com.ignis.API.repository.UserRepository;
+
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LicenceService {
 
+    private final UserRepository userRepository;
     private final TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository;
     private final FirefighterRepository firefighterRepository;
     private final DrivingLicenceRepository drivingLicenceRepository;
     private final LicenceForEmergencyRepository licenceForEmergencyRepository;
 
-    public LicenceService(FirefighterRepository firefighterRepository, DrivingLicenceRepository drivingLicenceRepository, LicenceForEmergencyRepository licenceForEmergencyRepository, TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository) {
+    public LicenceService(FirefighterRepository firefighterRepository, DrivingLicenceRepository drivingLicenceRepository, LicenceForEmergencyRepository licenceForEmergencyRepository, TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository, UserRepository userRepository) {
         this.firefighterRepository = firefighterRepository;
         this.drivingLicenceRepository = drivingLicenceRepository;
         this.licenceForEmergencyRepository = licenceForEmergencyRepository;
         this.typeOfDrivingLicenceRepository = typeOfDrivingLicenceRepository;
+        this.userRepository = userRepository;
     }
 
     private Firefighter findFirefighterInStation(Long firefighterId, FireStation fireStation)
@@ -75,5 +82,38 @@ public class LicenceService {
     public List<TypeOfDrivingLicenceResponse> getTypeOfDrivingLicence()
     {
         return typeOfDrivingLicenceRepository.findAll().stream().map(typeLicence -> new TypeOfDrivingLicenceResponse(typeLicence.getId(), typeLicence.getName())).toList();
+    }
+
+    @Transactional
+    public void updateDrivingLicences(Long firefighterId, List<Long> typeIds, FireStation fireStation, String login)
+    {
+         List<Long> uniqueTypeIds = typeIds.stream().distinct().toList();
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+        User user = firefighter.getUser();     // czyje prawa jazdy
+
+        User admin = userRepository.findByLogin(login)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika")); 
+
+        List<DrivingLicence> currentLicences = drivingLicenceRepository.findAllByUserId(user.getId());
+
+        List<DrivingLicence> toDelete = currentLicences.stream().filter(licence -> !uniqueTypeIds.contains(licence.getTypeOfDrivingLicence().getId())).toList();
+
+       
+        drivingLicenceRepository.deleteAll(toDelete);
+
+        List<Long> currentTypeIds = currentLicences.stream().map(licence -> licence.getTypeOfDrivingLicence().getId()).toList();
+
+        for(Long typeId : uniqueTypeIds)
+        {
+            if(!currentTypeIds.contains(typeId)){
+                TypeOfDrivingLicence type = typeOfDrivingLicenceRepository.findById(typeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono kategorii"));
+
+                drivingLicenceRepository.save(new DrivingLicence(user, type, null, null, admin));
+            }
+        }
+
+
+
     }
 }
