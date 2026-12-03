@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.ApproveFirefighterRequest;
+import com.ignis.API.dto.request.DrivingLicencesRequest;
 import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.FirefighterResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
@@ -127,6 +128,15 @@ public class FirefighterController {
         return ResponseEntity.ok(licenceForEmergency);
     }
 
+    @PutMapping("/{id}/driving-licences")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> putDrivingLicences(@PathVariable Long id,@Valid @RequestBody DrivingLicencesRequest request,@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication ) {
+      FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+      licenceService.updateDrivingLicences(id, request.typeIds(), fireStation, authentication.getName());
+
+      return ResponseEntity.noContent().build();
+    }
     
     
     
