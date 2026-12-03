@@ -102,6 +102,33 @@ function FirefighterCard() {
     }
   };
 
+  const handleSaveLicences = async () => {
+    setLicenceError("");
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${id}/driving-licences`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ typeIds: selectedTypeIds }),
+        },
+      );
+      if (!response.ok) {
+        setLicenceError("Nie udało sie zmienić licencji");
+        return;
+      }
+      const listResponse = await apiFetch(
+        `/api/firefighters/${id}/driving-licences`,
+      );
+      setDrivingLicences(await listResponse.json());
+
+      setIsLicencesModalOpen(false);
+    } catch (error) {
+      console.error("Błąd nadawania licencji:", error);
+      setLicenceError("Wystąpił błąd połączenia");
+    }
+  };
+
   useEffect(() => {
     const fetchFirefighter = async () => {
       try {
@@ -265,10 +292,10 @@ function FirefighterCard() {
 
             <div className="mt-6 flex justify-end gap-2">
               <button
-                onClick={() => {
+                onClick={
                   // Handle saving selected licences here
-                  setIsLicencesModalOpen(false);
-                }}
+                  handleSaveLicences
+                }
                 className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
               >
                 Zapisz
