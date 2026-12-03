@@ -136,4 +136,21 @@ public class LicenceService {
 
         licenceForEmergencyRepository.save(new LicenceForEmergency(user, request.licenceNumber(), request.obtain(), request.renewal(), admin));
     }
+
+    @Transactional
+    public void deleteLicenceForEmergency(Long firefighterId, Long licenceId, FireStation fireStation){
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+
+        User user = firefighter.getUser();
+
+        LicenceForEmergency licence = licenceForEmergencyRepository.findById(licenceId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono uprawnienia"));
+
+        if(!user.getId().equals(licence.getUser().getId()))
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono uprawnień");
+        }
+
+        licenceForEmergencyRepository.delete(licence);
+    }
 }
