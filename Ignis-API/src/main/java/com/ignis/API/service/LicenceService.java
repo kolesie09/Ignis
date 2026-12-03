@@ -34,6 +34,8 @@ public class LicenceService {
     private final DrivingLicenceRepository drivingLicenceRepository;
     private final LicenceForEmergencyRepository licenceForEmergencyRepository;
 
+    private static final String LICENCE_NOT_FOUND = "Nie znaleziono uprawnienia";
+
     public LicenceService(FirefighterRepository firefighterRepository, DrivingLicenceRepository drivingLicenceRepository, LicenceForEmergencyRepository licenceForEmergencyRepository, TypeOfDrivingLicenceRepository typeOfDrivingLicenceRepository, UserRepository userRepository) {
         this.firefighterRepository = firefighterRepository;
         this.drivingLicenceRepository = drivingLicenceRepository;
@@ -144,11 +146,11 @@ public class LicenceService {
         User user = firefighter.getUser();
 
         LicenceForEmergency licence = licenceForEmergencyRepository.findById(licenceId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono uprawnienia"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, LICENCE_NOT_FOUND));
 
         if(!user.getId().equals(licence.getUser().getId()))
         {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono uprawnień");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, LICENCE_NOT_FOUND);
         }
 
         licenceForEmergencyRepository.delete(licence);
