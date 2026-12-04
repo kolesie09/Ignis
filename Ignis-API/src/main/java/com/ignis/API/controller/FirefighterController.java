@@ -23,7 +23,6 @@ import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.FirefighterResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
 import com.ignis.API.entity.FireStation;
-import com.ignis.API.repository.FireStationRepository;
 import com.ignis.API.security.SecurityUtils;
 import com.ignis.API.service.FireStationService;
 import com.ignis.API.service.FirefighterService;
@@ -38,17 +37,15 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/firefighters")
 public class FirefighterController {
 
-    private final FireStationRepository fireStationRepository;
     private final FirefighterService firefighterService;
     private final FireStationService fireStationService;
     private final LicenceService licenceService;
     
 
-    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService, FireStationRepository fireStationRepository) {
+    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService) {
         this.firefighterService = firefighterService;
         this.fireStationService = fireStationService;
         this.licenceService = licenceService;
-        this.fireStationRepository = fireStationRepository;
     }
 
     @GetMapping
