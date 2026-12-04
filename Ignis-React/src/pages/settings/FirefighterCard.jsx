@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/api";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "@headlessui/react";
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 function FirefighterCard() {
   const { id } = useParams();
@@ -167,6 +167,33 @@ function FirefighterCard() {
       setNewRenewal("");
     } catch (error) {
       console.error("Błąd podczas dodawania licencji:", error);
+      setEmergencyError("Wystąpił błąd połączenia");
+    }
+  };
+
+  const handleDeleteLicenceForEmergency = async (licenceId) => {
+    if (!window.confirm("Usunąć tę wkładkę?")) return;
+    setEmergencyError("");
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency/${licenceId}`,
+        {
+          method: "DELETE",
+        },
+      );
+
+      if (!response.ok) {
+        setEmergencyError(await response.text());
+        return;
+      }
+
+      const listResponse = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency`,
+      );
+      setLicencesForEmergency(await listResponse.json());
+    } catch (error) {
+      console.error("Błąd podczas usuwania licencji:", error);
       setEmergencyError("Wystąpił błąd połączenia");
     }
   };
@@ -359,18 +386,29 @@ function FirefighterCard() {
       )}
       {isEmergencyModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
             <h2 className="text-xl font-bold">Wkładka</h2>
             {emergencyError && (
               <p className="mt-2 text-red-400">{emergencyError}</p>
             )}
-            <div className="mt-4">
+            <div className="mt-4 mb-4">
               {licencesForEmergency.length > 0 ? (
                 <ul className="space-y-2">
                   {licencesForEmergency.map((licence) => (
                     <li key={licence.id}>
                       {licence.licenceNumber} — {licence.obtain} do{" "}
                       {licence.renewal}
+                      <Button
+                        onClick={() =>
+                          handleDeleteLicenceForEmergency(licence.id)
+                        }
+                        className="ml-2 align-middle"
+                      >
+                        <Trash2
+                          size={16}
+                          className="text-gray-400 hover:text-red-400"
+                        />
+                      </Button>
                     </li>
                   ))}
                 </ul>
