@@ -28,6 +28,11 @@ function FirefighterCard() {
 
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [emergencyError, setEmergencyError] = useState("");
+
+  const [newLicenceNumber, setNewLicenceNumber] = useState("");
+  const [newObtain, setNewObtain] = useState("");
+  const [newRenewal, setNewRenewal] = useState("");
+
   useEffect(() => {
     const fetchDrivinglicence = async () => {
       try {
@@ -128,6 +133,41 @@ function FirefighterCard() {
     } catch (error) {
       console.error("Błąd nadawania licencji:", error);
       setLicenceError("Wystąpił błąd połączenia");
+    }
+  };
+
+  const handleAddlicenceForEmergency = async () => {
+    setEmergencyError("");
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            licenceNumber: newLicenceNumber,
+            obtain: newObtain,
+            renewal: newRenewal,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        setEmergencyError(await response.text());
+        return;
+      }
+
+      const listResponse = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency`,
+      );
+      setLicencesForEmergency(await listResponse.json());
+
+      setNewLicenceNumber("");
+      setNewObtain("");
+      setNewRenewal("");
+    } catch (error) {
+      console.error("Błąd podczas dodawania licencji:", error);
+      setEmergencyError("Wystąpił błąd połączenia");
     }
   };
 
@@ -338,8 +378,36 @@ function FirefighterCard() {
                 <p className="text-gray-400">Brak wpisów</p>
               )}
             </div>
+            <p>Numer zezwolenia</p>
+            <input
+              className="border rounded-lg w-full"
+              value={newLicenceNumber}
+              type="text"
+              maxLength={20}
+              onChange={(e) => setNewLicenceNumber(e.target.value)}
+            />
+            <p>Data otrzymania</p>
+            <input
+              className="border rounded-lg w-full"
+              value={newObtain}
+              type="date"
+              onChange={(e) => setNewObtain(e.target.value)}
+            />
 
+            <p>Data zakończenia</p>
+            <input
+              className="border rounded-lg w-full"
+              value={newRenewal}
+              type="date"
+              onChange={(e) => setNewRenewal(e.target.value)}
+            />
             <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={handleAddlicenceForEmergency}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Dodaj
+              </button>
               <button
                 onClick={() => setIsEmergencyModalOpen(false)}
                 className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
