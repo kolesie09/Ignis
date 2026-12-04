@@ -21,10 +21,10 @@ public class Garage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "car_operational_number")
+    @Column(name = "car_operational_number", nullable = false)
     private String carOperationalNumber;
 
-    @Column(name = "places")
+    @Column(name = "places", nullable = false)
     private Integer places;
 
     @ManyToOne
@@ -44,7 +44,7 @@ public class Garage {
     private LocalDate dateCarPurchase;
 
     @Column(name = "car_markings")
-    private String carMakings;
+    private String carMarkings;
 
     @ManyToOne
     @JoinColumn(name = "status_vehicle_id", nullable = false)
