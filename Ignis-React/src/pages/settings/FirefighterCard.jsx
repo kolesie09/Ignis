@@ -26,6 +26,8 @@ function FirefighterCard() {
   const [selectedTypeIds, setSelectedTypeIds] = useState([]);
   const [licenceError, setLicenceError] = useState("");
 
+  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+  const [emergencyError, setEmergencyError] = useState("");
   useEffect(() => {
     const fetchDrivinglicence = async () => {
       try {
@@ -168,6 +170,11 @@ function FirefighterCard() {
     }
   };
 
+  const openEmergencyModal = () => {
+    setEmergencyError("");
+    setIsEmergencyModalOpen(true);
+  };
+
   if (error) return <p className="text-red-400">{error}</p>;
   if (!firefighter) return <p className="text-white">Ładowanie...</p>;
   return (
@@ -222,7 +229,7 @@ function FirefighterCard() {
                   .map((licencee) => licencee.licenceNumber)
                   .join(", ")
               : "brak"}
-            <Button className="ml-2 align-middle">
+            <Button onClick={openEmergencyModal} className="ml-2 align-middle">
               <Pencil size={18} className="text-gray-400 hover:text-white " />
             </Button>
           </dd>
@@ -305,6 +312,39 @@ function FirefighterCard() {
                 className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
               >
                 Anuluj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {isEmergencyModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+            <h2 className="text-xl font-bold">Wkładka</h2>
+            {emergencyError && (
+              <p className="mt-2 text-red-400">{emergencyError}</p>
+            )}
+            <div className="mt-4">
+              {licencesForEmergency.length > 0 ? (
+                <ul className="space-y-2">
+                  {licencesForEmergency.map((licence) => (
+                    <li key={licence.id}>
+                      {licence.licenceNumber} — {licence.obtain} do{" "}
+                      {licence.renewal}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-400">Brak wpisów</p>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => setIsEmergencyModalOpen(false)}
+                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+              >
+                Zamknij
               </button>
             </div>
           </div>
