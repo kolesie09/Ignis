@@ -242,6 +242,12 @@ function FirefighterCard() {
     setIsEmergencyModalOpen(true);
   };
 
+  const today = new Date().toLocaleDateString("sv-SE");
+
+  const currentLicence = licencesForEmergency
+    .filter((licence) => licence.renewal >= today)
+    .sort((a, b) => b.renewal.localeCompare(a.renewal))[0];
+
   if (error) return <p className="text-red-400">{error}</p>;
   if (!firefighter) return <p className="text-white">Ładowanie...</p>;
   return (
@@ -291,10 +297,8 @@ function FirefighterCard() {
           </dd>
           <dt className="text-gray-400">Wkładka na pojazdy uprzywilejowane</dt>
           <dd>
-            {licencesForEmergency.length > 0
-              ? licencesForEmergency
-                  .map((licencee) => licencee.licenceNumber)
-                  .join(", ")
+            {currentLicence
+              ? `${currentLicence.licenceNumber}, ważna do ${currentLicence.renewal}`
               : "brak"}
             <Button onClick={openEmergencyModal} className="ml-2 align-middle">
               <Pencil size={18} className="text-gray-400 hover:text-white " />
