@@ -1,5 +1,7 @@
 package com.ignis.API.entity;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,7 +10,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
+@Getter 
 @Entity
 @Table(name = "garage")
 public class Garage {
@@ -27,19 +31,37 @@ public class Garage {
     @JoinColumn(name = "fire_station_id", nullable = false)
     private FireStation fireStation;
 
-    public Long getId() {
-        return id;
-    }
+    @Column(name = "car_brand")
+    private String carBrand;
 
-    public String getCarOperationalNumber() {
-        return carOperationalNumber;
-    }
+    @Column(name = "car_model")
+    private String carModel;
 
-    public Integer getPlaces() {
-        return places;
-    }
+    @Column(name = "date_car_production")
+    private LocalDate dateCarProduction;
 
-    public FireStation getFireStation() {
-        return fireStation;
-    }
+    @Column(name = "date_car_purchase")
+    private LocalDate dateCarPurchase;
+
+    @Column(name = "car_markings")
+    private String carMakings;
+
+    @ManyToOne
+    @JoinColumn(name = "status_vehicle_id", nullable = false)
+    private StatusVehicle statusVehicle;
+
+    @ManyToOne
+    @JoinColumn(name = "type_of_driving_licence_id", nullable = false)
+    private TypeOfDrivingLicence typeOfDrivingLicence;
+
+    @ManyToOne
+    @JoinColumn(name = "type_vehicle_id")
+    private TypeVehicle typeVehicle;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_id", nullable = false)
+    private User createdBy;
+
+
+    protected Garage(){}
 }
