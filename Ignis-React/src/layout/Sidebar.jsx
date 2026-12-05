@@ -127,7 +127,7 @@ export default function Sidebar({ open, onOpenChange }) {
               onNavigate={() => onOpenChange(false)}
             />
 
-            {hasRole("ROLE_SUPER_ADMIN") && (
+            {hasRole("ROLE_ADMIN", "ROLE_SUPER_ADMIN") && (
               <SidebarItem
                 label="Ustawienia"
                 icon={Settings}

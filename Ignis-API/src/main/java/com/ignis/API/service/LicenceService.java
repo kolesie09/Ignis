@@ -44,13 +44,15 @@ public class LicenceService {
         this.userRepository = userRepository;
     }
 
-    private Firefighter findFirefighterInStation(Long firefighterId, FireStation fireStation)
+    private Firefighter findFirefighterInStation(Long firefighterId, FireStation fireStation, boolean isSuperAdmin)
     {
+
+        
 
         Firefighter firefighter = firefighterRepository.findById(firefighterId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono strażaka"));
 
-        if (!firefighter.getFireStation().getId().equals(fireStation.getId())) {
+        if (!isSuperAdmin && !firefighter.getFireStation().getId().equals(fireStation.getId())) {
             throw new ResourceNotFoundException("Nie znaleziono strażaka");
         }
 
@@ -58,9 +60,10 @@ public class LicenceService {
 
     }
 
-    public List<DrivingLicenceResponse> getDrivingLicences(Long firefighterId, FireStation fireStation) {
+    public List<DrivingLicenceResponse> getDrivingLicences(Long firefighterId, FireStation fireStation, boolean isSuperAdmin) {
         
-        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
+
 
         return drivingLicenceRepository.findAllByUserId(firefighter.getUser().getId()).stream().map(drivingLicence -> new DrivingLicenceResponse(
                 drivingLicence.getId(),
@@ -71,9 +74,9 @@ public class LicenceService {
         )).toList();
     }
 
-    public List<LicenceForEmergencyResponse> getLicencesForEmergency(Long firefighterId, FireStation fireStation)
+    public List<LicenceForEmergencyResponse> getLicencesForEmergency(Long firefighterId, FireStation fireStation, boolean isSuperAdmin)
     {
-        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
 
         return licenceForEmergencyRepository.findAllByUserId(firefighter.getUser().getId()).stream().map(licenceForEmergency -> new LicenceForEmergencyResponse(
             licenceForEmergency.getId(),
@@ -88,10 +91,10 @@ public class LicenceService {
     }
 
     @Transactional
-    public void updateDrivingLicences(Long firefighterId, List<Long> typeIds, FireStation fireStation, String login)
+    public void updateDrivingLicences(Long firefighterId, List<Long> typeIds, FireStation fireStation, String login, boolean isSuperAdmin)
     {
          List<Long> uniqueTypeIds = typeIds.stream().distinct().toList();
-        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
         User user = firefighter.getUser();     // czyje prawa jazdy
 
         User admin = userRepository.findByLogin(login)
@@ -121,9 +124,9 @@ public class LicenceService {
     }
 
     @Transactional
-    public void addLicenceForEmergency(Long firefighterId, LicenceForEmergencyRequest request, FireStation fireStation, String login)
+    public void addLicenceForEmergency(Long firefighterId, LicenceForEmergencyRequest request, FireStation fireStation, String login, boolean isSuperAdmin)
     {
-        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
 
         User user = firefighter.getUser();
 
@@ -140,8 +143,8 @@ public class LicenceService {
     }
 
     @Transactional
-    public void deleteLicenceForEmergency(Long firefighterId, Long licenceId, FireStation fireStation){
-        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation);
+    public void deleteLicenceForEmergency(Long firefighterId, Long licenceId, FireStation fireStation, boolean isSuperAdmin){
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
 
         User user = firefighter.getUser();
 

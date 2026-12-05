@@ -29,8 +29,8 @@ const settingsItems = [
     to: "/settings/invitation",
   },
   {
-    title: "Statusy i typy pojazdów wspólne dla wszystkich jednostek",
-    description: "Zarządzanie pojazdami w garażu",
+    title: "Słownik pojazdów",
+    description: "Statusy i typy pojazdów wspólne dla wszystkich jednostek",
     icon: BookA,
     to: "/settings/vehicle-dictionaries",
     superAdminOnly: true,

@@ -113,18 +113,20 @@ public class FirefighterController {
     @GetMapping("/{id}/driving-licences")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<DrivingLicenceResponse>> getDrivingLicence(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
-        List<DrivingLicenceResponse> drivingLicence = licenceService.getDrivingLicences(id, fireStation);
+        List<DrivingLicenceResponse> drivingLicence = licenceService.getDrivingLicences(id, fireStation, isSuperAdmin);
         return ResponseEntity.ok(drivingLicence);
     }
 
     @GetMapping("/{id}/licences-for-emergency")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<LicenceForEmergencyResponse>> getLicencesForEmergency(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
         
-        List<LicenceForEmergencyResponse> licenceForEmergency = licenceService.getLicencesForEmergency(id, fireStation);
+        List<LicenceForEmergencyResponse> licenceForEmergency = licenceService.getLicencesForEmergency(id, fireStation, isSuperAdmin);
 
 
 
@@ -134,9 +136,10 @@ public class FirefighterController {
     @PutMapping("/{id}/driving-licences")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> putDrivingLicences(@PathVariable Long id,@Valid @RequestBody DrivingLicencesRequest request,@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication ) {
-      FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+      boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
-      licenceService.updateDrivingLicences(id, request.typeIds(), fireStation, authentication.getName());
+      licenceService.updateDrivingLicences(id, request.typeIds(), fireStation, authentication.getName(), isSuperAdmin);
 
       return ResponseEntity.noContent().build();
     }
@@ -145,9 +148,10 @@ public class FirefighterController {
     @PostMapping("/{id}/licences-for-emergency")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> postLicencesForEmergency(@PathVariable Long id, @Valid @RequestBody LicenceForEmergencyRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
-        licenceService.addLicenceForEmergency(id, request, fireStation, authentication.getName());
+        licenceService.addLicenceForEmergency(id, request, fireStation, authentication.getName(), isSuperAdmin);
         
         return ResponseEntity.noContent().build();
     }
@@ -156,10 +160,10 @@ public class FirefighterController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteLicencesForEmergency(@PathVariable Long id, @PathVariable Long licenceId, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication )
     {
-        
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
-        licenceService.deleteLicenceForEmergency(id, licenceId, fireStation);
+        licenceService.deleteLicenceForEmergency(id, licenceId, fireStation, isSuperAdmin);
         return ResponseEntity.noContent().build();
     }
     
