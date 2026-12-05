@@ -15,7 +15,6 @@ import com.ignis.API.dto.response.VehicleResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.FireStationService;
 import com.ignis.API.service.VehicleService;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
