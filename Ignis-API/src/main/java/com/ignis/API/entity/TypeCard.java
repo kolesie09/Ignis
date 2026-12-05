@@ -15,7 +15,7 @@ public class TypeCard {
     private Long id;
 
     private String name;
-
+    
     public TypeCard() {
     }
 

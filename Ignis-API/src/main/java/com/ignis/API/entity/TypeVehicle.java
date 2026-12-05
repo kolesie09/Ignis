@@ -21,4 +21,9 @@ public class TypeVehicle {
     private String name;
     
     protected TypeVehicle(){}
+
+    public TypeVehicle(String name)
+    {
+        this.name = name;
+    }
 }
