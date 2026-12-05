@@ -1,5 +1,13 @@
 import { Link } from "react-router-dom";
-import { Building2, ChevronRight, User, UserPlus } from "lucide-react";
+import {
+  BookA,
+  Building2,
+  ChevronRight,
+  Truck,
+  User,
+  UserPlus,
+} from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const settingsItems = [
   {
@@ -20,6 +28,19 @@ const settingsItems = [
     icon: UserPlus,
     to: "/settings/invitation",
   },
+  {
+    title: "Statusy i typy pojazdów wspólne dla wszystkich jednostek",
+    description: "Zarządzanie pojazdami w garażu",
+    icon: BookA,
+    to: "/settings/vehicle-dictionaries",
+    superAdminOnly: true,
+  },
+  /*{
+    title: "Garaż",
+    description: "Zarządzanie pojazdami w garażu",
+    icon: Truck,
+    to: "/settings/vehicle-dictionaries",
+  },*/
 ];
 
 function SettingsCard({ title, description, icon: Icon, to }) {
@@ -57,6 +78,8 @@ function SettingsCard({ title, description, icon: Icon, to }) {
 }
 
 export default function Settings() {
+  const { hasRole } = useAuth();
+  const isSuperAdmin = hasRole("ROLE_SUPER_ADMIN");
   return (
     <main className="mx-auto w-full max-w-5xl p-4 md:p-8">
       <header className="mb-8">
@@ -68,15 +91,17 @@ export default function Settings() {
       </header>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {settingsItems.map((item) => (
-          <SettingsCard
-            key={item.to}
-            title={item.title}
-            description={item.description}
-            icon={item.icon}
-            to={item.to}
-          />
-        ))}
+        {settingsItems
+          .filter((item) => !item.superAdminOnly || isSuperAdmin)
+          .map((item) => (
+            <SettingsCard
+              key={item.to}
+              title={item.title}
+              description={item.description}
+              icon={item.icon}
+              to={item.to}
+            />
+          ))}
       </div>
     </main>
   );

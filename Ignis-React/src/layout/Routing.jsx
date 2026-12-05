@@ -20,6 +20,7 @@ import { RequireAuth } from "../context/RequireAuth.jsx";
 import Firefighters from "../pages/settings/Firefighters.jsx";
 import Invitations from "../pages/settings/Invitations.jsx";
 import FirefighterCard from "../pages/settings/FirefighterCard.jsx";
+import VehicleDictionaries from "../pages/settings/VehicleDictionaries.jsx";
 
 export const router = createBrowserRouter([
   // Strony publiczne
@@ -134,6 +135,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole allowedRoles={["ROLE_ADMIN", "ROLE_SUPER_ADMIN"]}>
             <Invitations />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "settings/vehicle-dictionaries",
+        element: (
+          <RequireRole allowedRoles={["ROLE_SUPER_ADMIN"]}>
+            <VehicleDictionaries />
           </RequireRole>
         ),
       },
