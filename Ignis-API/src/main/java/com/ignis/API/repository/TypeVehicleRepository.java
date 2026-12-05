@@ -7,4 +7,5 @@ import com.ignis.API.entity.TypeVehicle;
 
 public interface TypeVehicleRepository extends JpaRepository<TypeVehicle, Long>{
     
+    boolean existsByName(String name);
 }
