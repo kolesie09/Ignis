@@ -41,7 +41,10 @@ public class VehicleService {
                 .map(vehicle -> new VehicleResponse(
                         vehicle.getId(),
                         vehicle.getCarOperationalNumber(),
-                        vehicle.getPlaces()
+                        vehicle.getPlaces(),
+                        vehicle.getCarMarkings(),
+                        vehicle.getStatusVehicle().getName(),
+                        vehicle.getTypeOfDrivingLicence().getName()
                 )).toList();
     }
 

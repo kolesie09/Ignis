@@ -35,12 +35,12 @@ const settingsItems = [
     to: "/settings/vehicle-dictionaries",
     superAdminOnly: true,
   },
-  /*{
+  {
     title: "Garaż",
     description: "Zarządzanie pojazdami w garażu",
     icon: Truck,
-    to: "/settings/vehicle-dictionaries",
-  },*/
+    to: "/settings/vehicles",
+  },
 ];
 
 function SettingsCard({ title, description, icon: Icon, to }) {

@@ -21,6 +21,7 @@ import Firefighters from "../pages/settings/Firefighters.jsx";
 import Invitations from "../pages/settings/Invitations.jsx";
 import FirefighterCard from "../pages/settings/FirefighterCard.jsx";
 import VehicleDictionaries from "../pages/settings/VehicleDictionaries.jsx";
+import Vehicles from "../pages/settings/Vehicles.jsx";
 
 export const router = createBrowserRouter([
   // Strony publiczne
@@ -143,6 +144,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole allowedRoles={["ROLE_SUPER_ADMIN"]}>
             <VehicleDictionaries />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "settings/vehicles",
+        element: (
+          <RequireRole allowedRoles={["ROLE_ADMIN", "ROLE_SUPER_ADMIN"]}>
+            <Vehicles />
           </RequireRole>
         ),
       },
