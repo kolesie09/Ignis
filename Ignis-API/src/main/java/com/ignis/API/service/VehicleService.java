@@ -8,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.ignis.API.dto.request.VehicleRequest;
 import com.ignis.API.dto.response.DictionaryResponse;
+import com.ignis.API.dto.response.VehicleDetailsResponse;
 import com.ignis.API.dto.response.VehicleResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Garage;
@@ -126,6 +127,19 @@ public class VehicleService {
         User admin = userRepository.findByLogin(login).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika"));
 
         garageRepository.save(new Garage(carOperationalNumber, request.places(), fireStation, request.carBrand(), request.carModel(), request.dateCarProduction(), request.dateCarPurchase(), request.carMarkings(), statusVehicle, typeOfDrivingLicence, typeVehicle, admin));
+    }
+
+    public VehicleDetailsResponse getVehicle(Long id, FireStation fireStation)
+    {
+        Garage vehicle = garageRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono takiego pojazdu"));
+
+        if(!vehicle.getFireStation().getId().equals(fireStation.getId()))
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono takiego pojazdu");
+        }
+
+        return new VehicleDetailsResponse(id, vehicle.getCarOperationalNumber(), vehicle.getPlaces(), vehicle.getStatusVehicle().getId(), vehicle.getTypeOfDrivingLicence().getId(), vehicle.getCarMarkings(), vehicle.getCarBrand(), vehicle.getCarModel(), vehicle.getTypeVehicle() != null ? vehicle.getTypeVehicle().getId() : null, vehicle.getDateCarProduction(), vehicle.getDateCarPurchase());
+
     }
 
 }
