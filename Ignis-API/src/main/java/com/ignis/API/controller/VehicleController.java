@@ -26,6 +26,8 @@ import com.ignis.API.service.VehicleService;
 
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 
@@ -105,6 +107,15 @@ public class VehicleController {
 
         VehicleDetailsResponse vehicleDetails = vehicleService.getVehicle(id, fireStation);
         return ResponseEntity.ok(vehicleDetails);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> putVehicle(@PathVariable Long id, @Valid @RequestBody VehicleRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+       FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        vehicleService.updateVehicle(id, request, fireStation);
+        
+        return ResponseEntity.noContent().build();
     }
     
     
