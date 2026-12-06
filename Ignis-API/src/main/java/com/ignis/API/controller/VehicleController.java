@@ -3,6 +3,7 @@ package com.ignis.API.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.DictionaryRequest;
+import com.ignis.API.dto.request.VehicleRequest;
 import com.ignis.API.dto.response.DictionaryResponse;
 import com.ignis.API.dto.response.VehicleResponse;
 import com.ignis.API.entity.FireStation;
@@ -82,7 +84,16 @@ public class VehicleController {
     }
     
 
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> addVehicle(@Valid @RequestBody VehicleRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
+        vehicleService.addVehicle(request, fireStation, authentication.getName());
+        
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+    
 
     
 }
