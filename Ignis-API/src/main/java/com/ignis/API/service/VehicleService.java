@@ -142,6 +142,37 @@ public class VehicleService {
 
     }
 
-    
+    @Transactional
+    public void updateVehicle(Long id, VehicleRequest request, FireStation fireStation)
+    {
+
+        Garage vehicle = garageRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono takiego pojazdu"));
+
+        if(!vehicle.getFireStation().getId().equals(fireStation.getId()))
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono takiego pojazdu");
+        }
+        String carOperationalNumber = request.carOperationalNumber().trim();
+        if(garageRepository.existsByFireStationIdAndCarOperationalNumberAndIdNot(fireStation.getId(), carOperationalNumber, id))
+        {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Taki pojazd już istnieje");
+        }
+        StatusVehicle statusVehicle = statusVehicleRepository.findById(request.statusVehicleId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono statusu pojazdu"));
+
+        TypeVehicle typeVehicle = null;
+        if(request.typeVehicleId() != null)
+        {
+            typeVehicle = typeVehicleRepository.findById(request.typeVehicleId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono typu pojazdu"));
+        }
+        
+
+        TypeOfDrivingLicence typeOfDrivingLicence = typeOfDrivingLicenceRepository.findById(request.typeOfDrivingLicenceId())
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono kategorii prawa jazdy"));
+
+
+        vehicle.update(carOperationalNumber, request.places(), request.carBrand(), request.carModel(), request.dateCarProduction(), request.dateCarPurchase(), request.carMarkings(),statusVehicle, typeOfDrivingLicence, typeVehicle);
+    }
 
 }
