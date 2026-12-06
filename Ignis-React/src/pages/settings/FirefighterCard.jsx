@@ -1,9 +1,9 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/api";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "@headlessui/react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, ArrowLeft } from "lucide-react";
 
 function FirefighterCard() {
   const { id } = useParams();
@@ -251,216 +251,239 @@ function FirefighterCard() {
   if (error) return <p className="text-red-400">{error}</p>;
   if (!firefighter) return <p className="text-white">Ładowanie...</p>;
   return (
-    <div className="p-6 text-gray-100">
-      <h1 className="text-2xl font-bold">
-        {firefighter.name} {firefighter.lastname}
-      </h1>
+    <main className="mx-auto w-full max-w-6xl p-4 md:p-8">
+      <Link
+        to="/settings/firefighters"
+        className="
+          mb-6 inline-flex items-center gap-2
+          text-sm text-slate-500
+          transition hover:text-red-600
+        "
+      >
+        <ArrowLeft size={18} />
+        Wróć do listy strażaków
+      </Link>
+      <div className="p-6 text-gray-100">
+        <h1 className="text-2xl font-bold">
+          {firefighter.name} {firefighter.lastname}
+        </h1>
 
-      <div className="mt-4 max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
-        <dl className="grid grid-cols-[150px_1fr] gap-y-3">
-          <dt className="text-gray-400">Login</dt>
-          <dd>{firefighter.login}</dd>
+        <div className="mt-4 max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+          <dl className="grid grid-cols-[150px_1fr] gap-y-3">
+            <dt className="text-gray-400">Login</dt>
+            <dd>{firefighter.login}</dd>
 
-          <dt className="text-gray-400">Nick</dt>
-          <dd>{firefighter.nick}</dd>
+            <dt className="text-gray-400">Nick</dt>
+            <dd>{firefighter.nick}</dd>
 
-          <dt className="text-gray-400">E-mail</dt>
-          <dd>{firefighter.email}</dd>
+            <dt className="text-gray-400">E-mail</dt>
+            <dd>{firefighter.email}</dd>
 
-          <dt className="text-gray-400">Status</dt>
-          <dd>{firefighter.status}</dd>
+            <dt className="text-gray-400">Status</dt>
+            <dd>{firefighter.status}</dd>
 
-          <dt className="text-gray-400">Jednostka</dt>
-          <dd>{firefighter.fireStation}</dd>
+            <dt className="text-gray-400">Jednostka</dt>
+            <dd>{firefighter.fireStation}</dd>
 
-          <dt className="text-gray-400">Role</dt>
-          <dd>
-            {firefighter.roles.join(" , ")}
-            {isSuperAdmin && (
+            <dt className="text-gray-400">Role</dt>
+            <dd>
+              {firefighter.roles.join(" , ")}
+              {isSuperAdmin && (
+                <Button
+                  className="ml-2 align-middle"
+                  onClick={changeIsRoleModalOpen}
+                >
+                  <Pencil
+                    size={18}
+                    className="text-gray-400 hover:text-white "
+                  />
+                </Button>
+              )}
+            </dd>
+
+            <dt className="text-gray-400">Prawo jazdy</dt>
+            <dd>
+              {drivingLicences.length > 0
+                ? drivingLicences
+                    .map((licenced) => licenced.typeName)
+                    .join(", ")
+                : "brak"}
+              <Button onClick={openLicencesModal} className="ml-2 align-middle">
+                <Pencil size={18} className="text-gray-400 hover:text-white " />
+              </Button>
+            </dd>
+            <dt className="text-gray-400">
+              Wkładka na pojazdy uprzywilejowane
+            </dt>
+            <dd>
+              {currentLicence
+                ? `${currentLicence.licenceNumber}, ważna do ${currentLicence.renewal}`
+                : "brak"}
               <Button
+                onClick={openEmergencyModal}
                 className="ml-2 align-middle"
-                onClick={changeIsRoleModalOpen}
               >
                 <Pencil size={18} className="text-gray-400 hover:text-white " />
               </Button>
-            )}
-          </dd>
+            </dd>
+          </dl>
+        </div>
+        {isRoleModalOpen && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+            <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+              <h2 className="text-xl font-bold">Zmiana roli</h2>
 
-          <dt className="text-gray-400">Prawo jazdy</dt>
-          <dd>
-            {drivingLicences.length > 0
-              ? drivingLicences.map((licenced) => licenced.typeName).join(", ")
-              : "brak"}
-            <Button onClick={openLicencesModal} className="ml-2 align-middle">
-              <Pencil size={18} className="text-gray-400 hover:text-white " />
-            </Button>
-          </dd>
-          <dt className="text-gray-400">Wkładka na pojazdy uprzywilejowane</dt>
-          <dd>
-            {currentLicence
-              ? `${currentLicence.licenceNumber}, ważna do ${currentLicence.renewal}`
-              : "brak"}
-            <Button onClick={openEmergencyModal} className="ml-2 align-middle">
-              <Pencil size={18} className="text-gray-400 hover:text-white " />
-            </Button>
-          </dd>
-        </dl>
-      </div>
-      {isRoleModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
-            <h2 className="text-xl font-bold">Zmiana roli</h2>
+              <label className="mt-4 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={isAdminChecked}
+                  onChange={(e) => setIsAdminChecked(e.target.checked)}
+                />
+                Administrator
+              </label>
+              {roleError && <p className="mt-2 text-red-400">{roleError}</p>}
 
-            <label className="mt-4 flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={isAdminChecked}
-                onChange={(e) => setIsAdminChecked(e.target.checked)}
-              />
-              Administrator
-            </label>
-            {roleError && <p className="mt-2 text-red-400">{roleError}</p>}
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={handleSaveRole}
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Dodaj
-              </button>
-              <button
-                onClick={() => setIsRoleModalOpen(false)}
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Anuluj
-              </button>
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={handleSaveRole}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Dodaj
+                </button>
+                <button
+                  onClick={() => setIsRoleModalOpen(false)}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Anuluj
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      {isLicencesModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
-            <h2 className="text-xl font-bold">Kategorie prawa jazdy</h2>
-            {licenceError && (
-              <p className="mt-2 text-red-400">{licenceError}</p>
-            )}
-            <div className="mt-4">
-              {licenceTypes.map((type) => (
-                <label key={type.id} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={selectedTypeIds.includes(type.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedTypeIds([...selectedTypeIds, type.id]);
-                      } else {
-                        setSelectedTypeIds(
-                          selectedTypeIds.filter(
-                            (typeId) => typeId !== type.id,
-                          ),
-                        );
-                      }
-                    }}
-                  />
-                  {type.name}
-                </label>
-              ))}
-            </div>
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={
-                  // Handle saving selected licences here
-                  handleSaveLicences
-                }
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Zapisz
-              </button>
-              <button
-                onClick={() => setIsLicencesModalOpen(false)}
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Anuluj
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {isEmergencyModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
-            <h2 className="text-xl font-bold">Wkładka</h2>
-            {emergencyError && (
-              <p className="mt-2 text-red-400">{emergencyError}</p>
-            )}
-            <div className="mt-4 mb-4">
-              {licencesForEmergency.length > 0 ? (
-                <ul className="space-y-2">
-                  {licencesForEmergency.map((licence) => (
-                    <li key={licence.id}>
-                      {licence.licenceNumber} — {licence.obtain} do{" "}
-                      {licence.renewal}
-                      <Button
-                        onClick={() =>
-                          handleDeleteLicenceForEmergency(licence.id)
-                        }
-                        className="ml-2 align-middle"
-                      >
-                        <Trash2
-                          size={16}
-                          className="text-gray-400 hover:text-red-400"
-                        />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-gray-400">Brak wpisów</p>
+        )}
+        {isLicencesModalOpen && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+            <div className="w-full max-w-sm rounded-lg bg-gray-800 p-6 shadow-lg">
+              <h2 className="text-xl font-bold">Kategorie prawa jazdy</h2>
+              {licenceError && (
+                <p className="mt-2 text-red-400">{licenceError}</p>
               )}
-            </div>
-            <p>Numer zezwolenia</p>
-            <input
-              className="border rounded-lg w-full"
-              value={newLicenceNumber}
-              type="text"
-              maxLength={20}
-              onChange={(e) => setNewLicenceNumber(e.target.value)}
-            />
-            <p>Data otrzymania</p>
-            <input
-              className="border rounded-lg w-full"
-              value={newObtain}
-              type="date"
-              onChange={(e) => setNewObtain(e.target.value)}
-            />
+              <div className="mt-4">
+                {licenceTypes.map((type) => (
+                  <label key={type.id} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedTypeIds.includes(type.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedTypeIds([...selectedTypeIds, type.id]);
+                        } else {
+                          setSelectedTypeIds(
+                            selectedTypeIds.filter(
+                              (typeId) => typeId !== type.id,
+                            ),
+                          );
+                        }
+                      }}
+                    />
+                    {type.name}
+                  </label>
+                ))}
+              </div>
 
-            <p>Data zakończenia</p>
-            <input
-              className="border rounded-lg w-full"
-              value={newRenewal}
-              type="date"
-              onChange={(e) => setNewRenewal(e.target.value)}
-            />
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={handleAddlicenceForEmergency}
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Dodaj
-              </button>
-              <button
-                onClick={() => setIsEmergencyModalOpen(false)}
-                className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
-              >
-                Zamknij
-              </button>
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={
+                    // Handle saving selected licences here
+                    handleSaveLicences
+                  }
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Zapisz
+                </button>
+                <button
+                  onClick={() => setIsLicencesModalOpen(false)}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Anuluj
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+        {isEmergencyModalOpen && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+            <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
+              <h2 className="text-xl font-bold">Wkładka</h2>
+              {emergencyError && (
+                <p className="mt-2 text-red-400">{emergencyError}</p>
+              )}
+              <div className="mt-4 mb-4">
+                {licencesForEmergency.length > 0 ? (
+                  <ul className="space-y-2">
+                    {licencesForEmergency.map((licence) => (
+                      <li key={licence.id}>
+                        {licence.licenceNumber} — {licence.obtain} do{" "}
+                        {licence.renewal}
+                        <Button
+                          onClick={() =>
+                            handleDeleteLicenceForEmergency(licence.id)
+                          }
+                          className="ml-2 align-middle"
+                        >
+                          <Trash2
+                            size={16}
+                            className="text-gray-400 hover:text-red-400"
+                          />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-gray-400">Brak wpisów</p>
+                )}
+              </div>
+              <p>Numer zezwolenia</p>
+              <input
+                className="border rounded-lg w-full"
+                value={newLicenceNumber}
+                type="text"
+                maxLength={20}
+                onChange={(e) => setNewLicenceNumber(e.target.value)}
+              />
+              <p>Data otrzymania</p>
+              <input
+                className="border rounded-lg w-full"
+                value={newObtain}
+                type="date"
+                onChange={(e) => setNewObtain(e.target.value)}
+              />
+
+              <p>Data zakończenia</p>
+              <input
+                className="border rounded-lg w-full"
+                value={newRenewal}
+                type="date"
+                onChange={(e) => setNewRenewal(e.target.value)}
+              />
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={handleAddlicenceForEmergency}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Dodaj
+                </button>
+                <button
+                  onClick={() => setIsEmergencyModalOpen(false)}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Zamknij
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/api";
-import { Pencil } from "lucide-react";
+import { Pencil, ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 function Firefighters() {
@@ -43,50 +43,63 @@ function Firefighters() {
   }
 
   return (
-    <div className="p-6 text-gray-100">
-      <h1 className="text-2xl font-bold">Strażacy</h1>
+    <main className="mx-auto w-full max-w-6xl p-4 md:p-8">
+      <Link
+        to="/settings"
+        className="
+          mb-6 inline-flex items-center gap-2
+          text-sm text-slate-500
+          transition hover:text-red-600
+        "
+      >
+        <ArrowLeft size={18} />
+        Wróć do ustawień
+      </Link>
+      <div className="p-6 text-gray-100">
+        <h1 className="text-2xl font-bold">Strażacy</h1>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-gray-700 bg-gray-800 shadow">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-gray-700 text-left text-gray-100">
-              <th className="p-3">ID</th>
+        <div className="mt-4 overflow-x-auto rounded-lg border border-gray-700 bg-gray-800 shadow">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-gray-700 text-left text-gray-100">
+                <th className="p-3">ID</th>
 
-              <th className="p-3">Imię i nazwisko</th>
-              {isSuperAdmin && <th className="p-3">Jednostka</th>}
-              <th className="p-3"> </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {firefighters.map((firefighter) => (
-              <tr
-                key={firefighter.id}
-                className="border-t border-gray-700 hover:bg-gray-700"
-              >
-                <td className="p-3">{firefighter.id}</td>
-
-                <td className="p-3">
-                  {firefighter.name} {firefighter.lastname}
-                </td>
-                {isSuperAdmin && (
-                  <td className="p-3">{firefighter.fireStation}</td>
-                )}
-
-                <td className="p-3">
-                  <Link to={`/settings/firefighters/${firefighter.id}`}>
-                    <Pencil
-                      size={18}
-                      className="text-gray-400 hover:text-gray-900"
-                    />
-                  </Link>
-                </td>
+                <th className="p-3">Imię i nazwisko</th>
+                {isSuperAdmin && <th className="p-3">Jednostka</th>}
+                <th className="p-3"> </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {firefighters.map((firefighter) => (
+                <tr
+                  key={firefighter.id}
+                  className="border-t border-gray-700 hover:bg-gray-700"
+                >
+                  <td className="p-3">{firefighter.id}</td>
+
+                  <td className="p-3">
+                    {firefighter.name} {firefighter.lastname}
+                  </td>
+                  {isSuperAdmin && (
+                    <td className="p-3">{firefighter.fireStation}</td>
+                  )}
+
+                  <td className="p-3">
+                    <Link to={`/settings/firefighters/${firefighter.id}`}>
+                      <Pencil
+                        size={18}
+                        className="text-gray-400 hover:text-gray-900"
+                      />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 
