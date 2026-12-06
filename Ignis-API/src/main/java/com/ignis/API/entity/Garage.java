@@ -80,5 +80,22 @@ public class Garage {
         this.createdBy = createdBy;
     }
 
+    public void update(String carOperationalNumber, Integer places,  String carBrand, String carModel, LocalDate dateCarProduction,
+        LocalDate dateCarPurchase, String carMarkings, StatusVehicle statusVehicle, TypeOfDrivingLicence typeOfDrivingLicence, TypeVehicle typeVehicle
+    ){
+        this.carOperationalNumber = carOperationalNumber;
+        this.places = places;
+
+        this.carBrand = carBrand;
+        this.carModel = carModel;
+        this.dateCarProduction = dateCarProduction;
+        this.dateCarPurchase = dateCarPurchase;
+        this.carMarkings = carMarkings;
+        this.statusVehicle = statusVehicle;
+        this.typeOfDrivingLicence = typeOfDrivingLicence;
+        this.typeVehicle = typeVehicle;
+
+    }
+
     protected Garage(){}
 }
