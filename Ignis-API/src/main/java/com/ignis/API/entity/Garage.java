@@ -1,5 +1,6 @@
 package com.ignis.API.entity;
 
+import java.lang.reflect.Type;
 import java.time.LocalDate;
 
 import jakarta.persistence.Column;
@@ -62,6 +63,22 @@ public class Garage {
     @JoinColumn(name = "created_by_id", nullable = false)
     private User createdBy;
 
+    public Garage(String carOperationalNumber, Integer places, FireStation fireStation, String carBrand, String carModel, LocalDate dateCarProduction,
+        LocalDate dateCarPurchase, String carMarkings, StatusVehicle statusVehicle, TypeOfDrivingLicence typeOfDrivingLicence, TypeVehicle typeVehicle, User createdBy
+    ){
+        this.carOperationalNumber = carOperationalNumber;
+        this.places = places;
+        this.fireStation = fireStation;
+        this.carBrand = carBrand;
+        this.carModel = carModel;
+        this.dateCarProduction = dateCarProduction;
+        this.dateCarPurchase = dateCarPurchase;
+        this.carMarkings = carMarkings;
+        this.statusVehicle = statusVehicle;
+        this.typeOfDrivingLicence = typeOfDrivingLicence;
+        this.typeVehicle = typeVehicle;
+        this.createdBy = createdBy;
+    }
 
     protected Garage(){}
 }
