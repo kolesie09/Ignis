@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -17,12 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ignis.API.dto.request.DictionaryRequest;
 import com.ignis.API.dto.request.VehicleRequest;
 import com.ignis.API.dto.response.DictionaryResponse;
+import com.ignis.API.dto.response.VehicleDetailsResponse;
 import com.ignis.API.dto.response.VehicleResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.FireStationService;
 import com.ignis.API.service.VehicleService;
 
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 
@@ -93,6 +97,16 @@ public class VehicleController {
         
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<VehicleDetailsResponse> getVehicle(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        VehicleDetailsResponse vehicleDetails = vehicleService.getVehicle(id, fireStation);
+        return ResponseEntity.ok(vehicleDetails);
+    }
+    
     
 
     
