@@ -2,10 +2,45 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { apiFetch } from "../../api/api";
+import { Button } from "@headlessui/react";
 
 function Vehicles() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [statuses, setStatuses] = useState([]);
+  const [vehicleTypes, setVehicleTypes] = useState([]);
+  const [licenceCategories, setLicenceCategories] = useState([]);
+  const [fetchError, setFetchError] = useState("");
+
+  const fetchItems = async (endpoint) => {
+    try {
+      const response = await apiFetch(endpoint);
+      if (!response.ok) {
+        setFetchError("Nie udało sie pobrać danych");
+        return [];
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error("Błąd pobierania danych", error);
+      setFetchError("Wystąpił błąd podczas pobierania danych");
+      return [];
+    }
+  };
+
+  const openAddModal = async () => {
+    setFetchError("");
+    const statusesData = await fetchItems("/api/vehicles/statuses");
+    const vehicleTypesData = await fetchItems("/api/vehicles/types");
+    const licenceCategoryData = await fetchItems("/api/driving-licence-types");
+    setStatuses(statusesData);
+    setVehicleTypes(vehicleTypesData);
+    setLicenceCategories(licenceCategoryData);
+    setIsAddModalOpen(true);
+  };
 
   useEffect(() => {
     const loadItems = async () => {
@@ -90,7 +125,38 @@ function Vehicles() {
               )}
             </tbody>
           </table>
+
+          <Button
+            className="w-full rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+            onClick={openAddModal}
+          >
+            Dodaj pojazd
+          </Button>
         </div>
+        {isAddModalOpen && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+            <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
+              <h2 className="text-xl font-bold">Nowy pojazd</h2>
+              {fetchError && <p className="mt-2 text-red-400">{fetchError}</p>}
+
+              <pre className="mt-2 text-xs">
+                {JSON.stringify(
+                  { statuses, vehicleTypes, licenceCategories },
+                  null,
+                  2,
+                )}
+              </pre>
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Zamknij
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
