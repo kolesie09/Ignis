@@ -9,4 +9,6 @@ import com.ignis.API.entity.Garage;
 public interface GarageRepository extends JpaRepository<Garage, Long> {
 
     List<Garage> findByFireStationId(Long fireStationId);
+
+    boolean existsByFireStationIdAndCarOperationalNumber(Long fireStationId, String carOperationalNumber);
 }
