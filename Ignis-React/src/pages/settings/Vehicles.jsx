@@ -3,6 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { apiFetch } from "../../api/api";
 import { Button } from "@headlessui/react";
+const emptyForm = {
+  carOperationalNumber: "",
+  places: "",
+  statusVehicleId: "",
+  typeOfDrivingLicenceId: "",
+  carMarkings: "",
+  carBrand: "",
+  carModel: "",
+  typeVehicleId: "",
+  dateCarProduction: "",
+  dateCarPurchase: "",
+};
 
 function Vehicles() {
   const [items, setItems] = useState([]);
@@ -13,6 +25,57 @@ function Vehicles() {
   const [vehicleTypes, setVehicleTypes] = useState([]);
   const [licenceCategories, setLicenceCategories] = useState([]);
   const [fetchError, setFetchError] = useState("");
+  const inputClass =
+    "w-full rounded-lg border mt-2 mb-2 bg-gray-700 px-2 py-1 text-gray-100 focus:bg-white focus:text-gray-900";
+
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+
+  const handleAdd = async () => {
+    setForm(emptyForm);
+    setFormError("");
+
+    const payload = {
+      ...form,
+      places: form.places === "" ? null : Number(form.places),
+      carMarkings: form.carMarkings || null,
+      carBrand: form.carBrand || null,
+      carModel: form.carModel || null,
+      typeVehicleId: form.typeVehicleId || null,
+      dateCarProduction: form.dateCarProduction || null,
+      dateCarPurchase: form.dateCarPurchase || null,
+    };
+    try {
+      const response = await apiFetch(`/api/vehicles`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        setFormError(await response.text());
+        return;
+      }
+      setForm(emptyForm);
+
+      try {
+        const response = await apiFetch(`/api/vehicles`);
+        if (!response.ok) {
+          setError("Nie udało sie pobrac danych");
+          return;
+        }
+
+        const data = await response.json();
+        setItems(data);
+      } catch (error) {
+        console.error("Błąd pobierania danych dla pojazdu:", error);
+        setError("Wystąpił błąd podczas pobierania danych");
+      }
+
+      setIsAddModalOpen(false);
+    } catch (error) {
+      console.error("Nie udało sie zapisać danych w bazie danych:", error);
+      setFormError("Wystąpił błąd podczas zapisu");
+    }
+  };
 
   const fetchItems = async (endpoint) => {
     try {
@@ -40,6 +103,10 @@ function Vehicles() {
     setVehicleTypes(vehicleTypesData);
     setLicenceCategories(licenceCategoryData);
     setIsAddModalOpen(true);
+  };
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   useEffect(() => {
@@ -135,18 +202,141 @@ function Vehicles() {
         </div>
         {isAddModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/60">
-            <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
-              <h2 className="text-xl font-bold">Nowy pojazd</h2>
+            <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg max-h-[90vh] overflow-y-auto">
+              <h2 className="text-xl font-bold mb-2">Nowy pojazd</h2>
               {fetchError && <p className="mt-2 text-red-400">{fetchError}</p>}
 
-              <pre className="mt-2 text-xs">
-                {JSON.stringify(
-                  { statuses, vehicleTypes, licenceCategories },
-                  null,
-                  2,
-                )}
-              </pre>
+              <p>
+                Numer operacyjny <span className="text-red-400">*</span>
+              </p>
+              <input
+                name="carOperationalNumber"
+                value={form.carOperationalNumber}
+                type="text"
+                onChange={handleChange}
+                maxLength={20}
+                className={inputClass}
+              />
+
+              <p>
+                Liczba miejsc <span className="text-red-400">*</span>
+              </p>
+              <input
+                name="places"
+                value={form.places}
+                onChange={handleChange}
+                type="number"
+                min={1}
+                max={20}
+                className={inputClass}
+              />
+
+              <p>
+                Status pojazdu <span className="text-red-400">*</span>
+              </p>
+              <select
+                name="statusVehicleId"
+                value={form.statusVehicleId}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="">— wybierz —</option>
+                {statuses.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <p>
+                Prawo jazdy <span className="text-red-400">*</span>
+              </p>
+              <select
+                name="typeOfDrivingLicenceId"
+                value={form.typeOfDrivingLicenceId}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="">— wybierz —</option>
+                {licenceCategories.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <p>Oznaczenia</p>
+              <input
+                name="carMarkings"
+                value={form.carMarkings}
+                onChange={handleChange}
+                maxLength={50}
+                className={inputClass}
+              />
+
+              <p>Producent</p>
+              <input
+                name="carBrand"
+                value={form.carBrand}
+                onChange={handleChange}
+                maxLength={50}
+                className={inputClass}
+              />
+
+              <p>Model</p>
+              <input
+                name="carModel"
+                value={form.carModel}
+                onChange={handleChange}
+                maxLength={50}
+                className={inputClass}
+              />
+
+              <p>Typ pojazdu</p>
+              <select
+                name="typeVehicleId"
+                value={form.typeVehicleId}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="">— wybierz —</option>
+                {vehicleTypes.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <p>Data produkcji</p>
+              <input
+                name="dateCarProduction"
+                type="date"
+                value={form.dateCarProduction}
+                onChange={handleChange}
+                className={inputClass}
+              />
+
+              <p>Data pozyskania</p>
+              <input
+                name="dateCarPurchase"
+                type="date"
+                value={form.dateCarPurchase}
+                onChange={handleChange}
+                className={inputClass}
+              />
+              <p>
+                Pola oznaczone <span className="text-red-400">*</span> są
+                obowiązkowe
+              </p>
+              {formError && <p className="mt-2 text-red-400">{formError}</p>}
+
               <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={handleAdd}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Dodaj
+                </button>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
                   className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
