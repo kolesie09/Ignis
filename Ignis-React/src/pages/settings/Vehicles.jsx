@@ -47,8 +47,11 @@ function Vehicles() {
       dateCarPurchase: form.dateCarPurchase || null,
     };
     try {
-      const response = await apiFetch(`/api/vehicles`, {
-        method: "POST",
+      const url = editingId ? `/api/vehicles/${editingId}` : "/api/vehicles";
+      const method = editingId ? "PUT" : "POST";
+
+      const response = await apiFetch(url, {
+        method,
         body: JSON.stringify(payload),
       });
       if (!response.ok) {
@@ -375,7 +378,7 @@ function Vehicles() {
                   onClick={handleAdd}
                   className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
                 >
-                  Dodaj
+                  Zapisz
                 </button>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
