@@ -24,6 +24,9 @@ public class DepartureCardRequest {
     @NotNull(message = "Data wyjazdu jest wymagana")
     private LocalDate date;
 
+    @NotNull(message = "Data powrotu jest wymagana")
+    private LocalDate returnDate;
+
     @NotNull(message = "Godzina wyjazdu jest wymagana")
     private LocalTime timeDeparture;
 

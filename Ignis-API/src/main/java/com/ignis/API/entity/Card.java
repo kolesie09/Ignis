@@ -12,7 +12,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import lombok.Getter;
+@Getter 
 @Entity
 @Table(name = "card")
 public class Card {
@@ -26,6 +27,9 @@ public class Card {
 
     @Column(name = "departure_date", nullable = false)
     private LocalDate departureDate;
+
+    @Column(name = "return_date", nullable = false)
+    private LocalDate returnDate;
 
     @Column(name = "hour_departure", nullable = false)
     private LocalTime departureTime;
@@ -76,6 +80,7 @@ public class Card {
     public Card(
             Integer departureNumber,
             LocalDate departureDate,
+            LocalDate returnDate,
             LocalTime departureTime,
             LocalTime returnTime,
             Integer trip,
@@ -91,6 +96,7 @@ public class Card {
     ) {
         this.departureNumber = departureNumber;
         this.departureDate = departureDate;
+        this.returnDate = returnDate;
         this.departureTime = departureTime;
         this.returnTime = returnTime;
         this.trip = trip;
@@ -105,65 +111,7 @@ public class Card {
         this.isActive = isActive;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Integer getDepartureNumber() {
-        return departureNumber;
-    }
-
-    public LocalDate getDepartureDate() {
-        return departureDate;
-    }
-
-    public LocalTime getDepartureTime() {
-        return departureTime;
-    }
-
-    public LocalTime getReturnTime() {
-        return returnTime;
-    }
-
-    public Integer getTrip() {
-        return trip;
-    }
-
-    public Place getPlace() {
-        return place;
-    }
-
-    public Incident getIncident() {
-        return incident;
-    }
-
-    public EmailSend getEmailSend() {
-        return emailSend;
-    }
-
-    public Firefighter getCommander() {
-        return commander;
-    }
-
-    public TypeCard getTypeCard() {
-        return typeCard;
-    }
-
-    public Firefighter getCreatedBy() {
-        return createdBy;
-    }
-
-    public FireStation getFireStation() {
-        return fireStation;
-    }
-
-    public Long getParentCardId() {
-        return parentCardId;
-    }
-
-    public Boolean getIsActive() {
-        return isActive;
-    }
+    
 
     public void deactivate() {
         this.isActive = false;

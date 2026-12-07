@@ -138,6 +138,7 @@ public class DepartureCardService {
         Card card = new Card(
                 request.getDepartureNumber(),
                 request.getDate(),
+                request.getReturnDate(),
                 request.getTimeDeparture(),
                 request.getTimeArrival(),
                 request.getDistance(),
@@ -411,6 +412,7 @@ public class DepartureCardService {
         Card newCard = new Card(
                 departureNumber,
                 request.getDate(),
+                request.getReturnDate(),
                 request.getTimeDeparture(),
                 request.getTimeArrival(),
                 request.getDistance(),
