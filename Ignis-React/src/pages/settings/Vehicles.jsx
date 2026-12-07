@@ -31,8 +31,9 @@ function Vehicles() {
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState("");
 
+  const [editingId, setEditingId] = useState(null);
+
   const handleAdd = async () => {
-    setForm(emptyForm);
     setFormError("");
 
     const payload = {
@@ -93,15 +94,20 @@ function Vehicles() {
       return [];
     }
   };
-
-  const openAddModal = async () => {
-    setFetchError("");
+  const loadDictionaries = async () => {
     const statusesData = await fetchItems("/api/vehicles/statuses");
     const vehicleTypesData = await fetchItems("/api/vehicles/types");
     const licenceCategoryData = await fetchItems("/api/driving-licence-types");
     setStatuses(statusesData);
     setVehicleTypes(vehicleTypesData);
     setLicenceCategories(licenceCategoryData);
+  };
+
+  const openAddModal = async () => {
+    setForm(emptyForm);
+    setFetchError("");
+    setEditingId(null);
+    await loadDictionaries();
     setIsAddModalOpen(true);
   };
 
@@ -203,7 +209,9 @@ function Vehicles() {
         {isAddModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/60">
             <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-bold mb-2">Nowy pojazd</h2>
+              <h2 className="text-xl font-bold mb-2">
+                {editingId ? "Edycja pojazdu" : "Nowy pojazd"}
+              </h2>
               {fetchError && <p className="mt-2 text-red-400">{fetchError}</p>}
 
               <p>
