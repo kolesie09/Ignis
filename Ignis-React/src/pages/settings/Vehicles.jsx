@@ -111,6 +111,38 @@ function Vehicles() {
     setIsAddModalOpen(true);
   };
 
+  const openEditModal = async (id) => {
+    setError("");
+    setFormError("");
+
+    await loadDictionaries();
+    try {
+      const response = await apiFetch(`/api/vehicles/${id}`);
+      if (!response.ok) {
+        setError(await response.text());
+        return;
+      }
+
+      const data = await response.json();
+
+      setForm({
+        ...data,
+        carMarkings: data.carMarkings ?? "",
+        carBrand: data.carBrand ?? "",
+        carModel: data.carModel ?? "",
+        typeVehicleId: data.typeVehicleId ?? "",
+        dateCarProduction: data.dateCarProduction ?? "",
+        dateCarPurchase: data.dateCarPurchase ?? "",
+      });
+
+      setEditingId(id);
+      setIsAddModalOpen(true);
+    } catch (error) {
+      console.error("Błąd pobierania danych:", error);
+      setError("Wystąpił błąd połączenia");
+    }
+  };
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -179,12 +211,12 @@ function Vehicles() {
                       <td className="p-3">{item.statusName}</td>
 
                       <td className="p-3">
-                        <Link to={`/settings/vehicles/${item.id}`}>
+                        <Button onClick={() => openEditModal(item.id)}>
                           <Pencil
                             size={18}
                             className="text-gray-400 hover:text-gray-900"
                           />
-                        </Link>
+                        </Button>
                       </td>
                     </tr>
                   ))}
