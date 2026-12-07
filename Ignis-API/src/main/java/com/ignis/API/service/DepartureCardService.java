@@ -1,7 +1,5 @@
 package com.ignis.API.service;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -44,7 +42,6 @@ import com.ignis.API.repository.PlaceRepository;
 import com.ignis.API.repository.StreetRepository;
 import com.ignis.API.repository.TypeCardRepository;
 import com.ignis.API.repository.TypeFunctionRepository;
-import com.ignis.API.repository.UserRepository;
 import com.ignis.API.repository.VehicleToCardRepository;
 
 @Service
@@ -63,7 +60,7 @@ public class DepartureCardService {
     private final VehicleToCardRepository vehicleToCardRepository;
     private final FirefighterActionRoleRepository firefighterActionRoleRepository;
     private final TypeCardRepository typeCardRepository;
-    private final UserRepository userRepository;
+
 
     public DepartureCardService(
             CardRepository cardRepository,
@@ -78,8 +75,8 @@ public class DepartureCardService {
             TypeFunctionRepository typeFunctionRepository,
             VehicleToCardRepository vehicleToCardRepository,
             FirefighterActionRoleRepository firefighterActionRoleRepository,
-            TypeCardRepository typeCardRepository,
-            UserRepository userRepository
+            TypeCardRepository typeCardRepository
+
     ) {
         this.cardRepository = cardRepository;
         this.placeRepository = placeRepository;
@@ -94,7 +91,7 @@ public class DepartureCardService {
         this.vehicleToCardRepository = vehicleToCardRepository;
         this.firefighterActionRoleRepository = firefighterActionRoleRepository;
         this.typeCardRepository = typeCardRepository;
-        this.userRepository = userRepository;
+
     }
 
     // Metoda do tworzenia karty wyjazdu
@@ -140,9 +137,9 @@ public class DepartureCardService {
 
         Card card = new Card(
                 request.getDepartureNumber(),
-                LocalDate.parse(request.getDate()),
-                LocalTime.parse(request.getTimeDeparture()),
-                LocalTime.parse(request.getTimeArrival()),
+                request.getDate(),
+                request.getTimeDeparture(),
+                request.getTimeArrival(),
                 request.getDistance(),
                 place,
                 incident,
@@ -413,9 +410,9 @@ public class DepartureCardService {
 
         Card newCard = new Card(
                 departureNumber,
-                LocalDate.parse(request.getDate()),
-                LocalTime.parse(request.getTimeDeparture()),
-                LocalTime.parse(request.getTimeArrival()),
+                request.getDate(),
+                request.getTimeDeparture(),
+                request.getTimeArrival(),
                 request.getDistance(),
                 place,
                 incident,
