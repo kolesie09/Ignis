@@ -1,5 +1,8 @@
 package com.ignis.API.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -97,7 +100,7 @@ public class DepartureCardService {
     // Metoda do tworzenia karty wyjazdu
     @Transactional
     public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login, FireStation fireStation) {
-
+        validateDates(request);
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Nie znaleziono strażaka dla użytkownika: " + login
@@ -350,6 +353,8 @@ public class DepartureCardService {
     @Transactional
     public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login, Long fireStationId) {
 
+        validateDates(request);
+
         Card parentCard = cardRepository.findById(parentCardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
                 
@@ -432,5 +437,22 @@ public class DepartureCardService {
         saveCrews(request, savedCard);
 
         return new DepartureCardResponse(savedCard.getId(), savedCard.getDepartureNumber(), "Rewizja karty wyjazdu została zapisana.");
+    }
+
+    private void validateDates(DepartureCardRequest request)
+    {
+        LocalDateTime departure = LocalDateTime.of(request.getDate(), request.getTimeDeparture());
+        LocalDateTime returned = LocalDateTime.of(request.getReturnDate(), request.getTimeArrival());
+
+        if(!returned.isAfter(departure))
+        {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Powrót musi być później niż wyjazd");
+        }
+
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
+        if(request.getDate().isAfter(today))
+        {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data wyjazdu nie może być w przyszłości");
+        }
     }
 }
