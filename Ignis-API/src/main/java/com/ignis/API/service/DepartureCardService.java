@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,6 +102,8 @@ public class DepartureCardService {
     @Transactional
     public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login, FireStation fireStation) {
         validateDates(request);
+        int year = request.getDate().getYear();
+        int departureNumber = cardRepository.findMaxNumberInYear(fireStation.getId(), LocalDate.of(year, 1,1), LocalDate.of(year, 12, 31))+1;
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Nie znaleziono strażaka dla użytkownika: " + login
@@ -139,7 +142,7 @@ public class DepartureCardService {
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
 
         Card card = new Card(
-                request.getDepartureNumber(),
+                departureNumber,
                 request.getDate(),
                 request.getReturnDate(),
                 request.getTimeDeparture(),
