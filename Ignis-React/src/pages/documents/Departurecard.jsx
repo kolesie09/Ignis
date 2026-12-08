@@ -63,8 +63,6 @@ export default function DepartureCard() {
   const [firefighters, setFirefighters] = useState([]);
   const [loadingFirefighters, setLoadingFirefighters] = useState(false);
 
-  const [departureNumber, setDepartureNumber] = useState("");
-
   const [formErrors, setFormErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState("");
   const [successModalOpen, setSuccessModalOpen] = useState(false);
@@ -613,10 +611,6 @@ export default function DepartureCard() {
   const validateDepartureCard = () => {
     const errors = {};
 
-    if (!departureNumber.trim()) {
-      errors.departureNumber = "Podaj numer wyjazdu.";
-    }
-
     if (!date) {
       errors.date = "Wybierz datę zdarzenia.";
     }
@@ -654,7 +648,7 @@ export default function DepartureCard() {
       errors.reason = "Wybierz powód wyjazdu.";
     }
 
-    const selectedVehicles = Object.entries(crews).filter(([_, crew]) => {
+    const selectedVehicles = Object.entries(crews).filter(([, crew]) => {
       return (
         crew.driver || crew.commander || (crew.firefighters || []).some(Boolean)
       );
@@ -687,7 +681,7 @@ export default function DepartureCard() {
     }
 
     const selectedCrews = Object.entries(crews)
-      .filter(([_, crew]) => {
+      .filter(([, crew]) => {
         return (
           crew.driver ||
           crew.commander ||
@@ -704,7 +698,6 @@ export default function DepartureCard() {
       }));
 
     const departureCardData = {
-      departureNumber: departureNumber ? Number(departureNumber) : null,
       date,
       timeDeparture,
       timeArrival,
@@ -756,30 +749,6 @@ export default function DepartureCard() {
       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-3 items-start auto-rows-auto">
         <Card>
           <CardBody className="p-4">
-            <div className="w-full flex items-center gap-3">
-              <label className="shrink-0 whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-200">
-                Numer wyjazdu:
-              </label>
-
-              <input
-                id="departure-number"
-                className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm
-                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-                  dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
-                placeholder="Wpisz numer wyjazdu ..."
-                value={departureNumber}
-                onChange={(e) => {
-                  setDepartureNumber(e.target.value);
-                  clearFormError("departureNumber");
-                }}
-              />
-              {formErrors.departureNumber && (
-                <p className="mt-2 text-sm text-red-600">
-                  {formErrors.departureNumber}
-                </p>
-              )}
-            </div>
-
             <TimeInput
               className="mt-5"
               value={timeDeparture}
