@@ -21,10 +21,20 @@ public interface CardRepository extends JpaRepository<Card, Long> {
       AND c.isActive = true
       AND (:excludeCardId IS NULL OR c.id <> :excludeCardId)
     """)
-boolean existsActiveNumberInYear(
+    boolean existsActiveNumberInYear(
         @Param("fireStationId") Long fireStationId,
         @Param("departureNumber") Integer departureNumber,
         @Param("yearStart") LocalDate yearStart,
         @Param("yearEnd") LocalDate yearEnd,
         @Param("excludeCardId") Long excludeCardId);
+        @Query("""
+    SELECT COALESCE(MAX(c.departureNumber), 0) FROM Card c
+    WHERE c.fireStation.id = :fireStationId
+      AND c.departureDate BETWEEN :yearStart AND :yearEnd
+      AND c.isActive = true
+    """)
+    Integer findMaxNumberInYear(
+        @Param("fireStationId") Long fireStationId,
+        @Param("yearStart") LocalDate yearStart,
+        @Param("yearEnd") LocalDate yearEnd);
 }

@@ -18,7 +18,6 @@ import lombok.Setter;
 public class DepartureCardRequest {
 
     @Positive(message = "Numer wyjazdu musi być większy od zera")
-    @NotNull(message = "Numer wyjazdu jest wymagany")
     private Integer departureNumber;
 
     @NotNull(message = "Data wyjazdu jest wymagana")
