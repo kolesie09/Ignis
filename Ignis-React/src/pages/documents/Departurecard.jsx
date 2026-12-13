@@ -52,8 +52,6 @@ const collectUsed = (crews) => {
 
 export default function DepartureCard() {
   const today = new Date();
-  const nextYear = new Date(today);
-  nextYear.setFullYear(today.getFullYear() + 1);
 
   const navigate = useNavigate();
 
@@ -618,7 +616,7 @@ export default function DepartureCard() {
     }
 
     if (!returnDate) {
-      errors.returnDate = "Wybierz datę powrotu";
+      errors.returnDate = "Wybierz datę powrotu.";
     }
 
     if (!timeDeparture) {
@@ -629,9 +627,14 @@ export default function DepartureCard() {
       errors.timeArrival = "Podaj godzinę zakończenia.";
     }
 
-    if (timeDeparture && timeArrival && timeArrival < timeDeparture) {
-      errors.timeArrival =
-        "Godzina zakończenia nie może być wcześniejsza niż rozpoczęcia.";
+    if (
+      date &&
+      returnDate &&
+      timeDeparture &&
+      timeArrival &&
+      `${returnDate}T${timeArrival}` <= `${date}T${timeDeparture}`
+    ) {
+      errors.returnDate = "Powrót musi być później niż wyjazd.";
     }
 
     if (!location) {
@@ -705,6 +708,7 @@ export default function DepartureCard() {
 
     const departureCardData = {
       date,
+      returnDate,
       timeDeparture,
       timeArrival,
       cityId: location ? Number(location) : null,
@@ -756,7 +760,6 @@ export default function DepartureCard() {
         <Card>
           <CardBody className="p-4">
             <TimeInput
-              className="mt-5"
               value={timeDeparture}
               onChange={setTimeDeparture}
               label="Godzina rozpoczęcia: "
