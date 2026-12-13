@@ -737,7 +737,9 @@ export default function DepartureCard() {
       const savedCard = await response.json();
 
       setSavedCardId(savedCard.id);
-      setSuccessMessage("Karta wyjazdu została zapisana pomyślnie.");
+      setSuccessMessage(
+        `Karta wyjazdu nr ${savedCard.departureNumber} została zapisana pomyślnie.`,
+      );
       setSuccessModalOpen(true);
 
       console.log("Zapisano kartę wyjazdu:", savedCard);
