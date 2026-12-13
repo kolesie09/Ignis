@@ -357,6 +357,7 @@ public class DepartureCardService {
     public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login, Long fireStationId) {
 
         validateDates(request);
+        
 
         Card parentCard = cardRepository.findById(parentCardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
@@ -405,6 +406,23 @@ public class DepartureCardService {
         TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
 
+        
+
+        Integer departureNumber = request.getDepartureNumber() != null
+                ? request.getDepartureNumber()
+                : parentCard.getDepartureNumber();
+
+        int year = request.getDate().getYear();
+        if (cardRepository.existsActiveNumberInYear(
+                fireStationId,
+                departureNumber,
+                LocalDate.of(year, 1, 1),
+                LocalDate.of(year, 12, 31),
+                parentCardId)) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Karta z numerem " + departureNumber + " w roku " + year + " już istnieje");
+        }
+
         EmailStatus emailStatus = emailStatusRepository.findByName("Nie wysłano")
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono statusu e-mail: Nie wysłano."));
 
@@ -413,9 +431,7 @@ public class DepartureCardService {
         parentCard.deactivate();
         cardRepository.save(parentCard);
 
-        Integer departureNumber = request.getDepartureNumber() != null
-                ? request.getDepartureNumber()
-                : parentCard.getDepartureNumber();
+        
 
         Card newCard = new Card(
                 departureNumber,
