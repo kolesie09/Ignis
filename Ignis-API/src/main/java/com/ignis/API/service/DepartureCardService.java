@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
-import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,6 +64,7 @@ public class DepartureCardService {
     private final FirefighterActionRoleRepository firefighterActionRoleRepository;
     private final TypeCardRepository typeCardRepository;
     private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
+    private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
 
 
     public DepartureCardService(
@@ -120,7 +120,11 @@ public class DepartureCardService {
 
         if (request.getStreetId() != null) {
             street = streetRepository.findById(request.getStreetId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono ulicy."));
+                    .orElseThrow(() -> new ResourceNotFoundException(STREET_NOT_FOUND));
+
+            if (!street.getCity().getId().equals(city.getId())) {
+                throw new ResourceNotFoundException(STREET_NOT_FOUND);
+            }
         }
 
         Incident incident = incidentRepository.findById(request.getIncidentId())
@@ -392,7 +396,11 @@ public class DepartureCardService {
 
         if (request.getStreetId() != null) {
             street = streetRepository.findById(request.getStreetId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono ulicy."));
+                    .orElseThrow(() -> new ResourceNotFoundException(STREET_NOT_FOUND));
+
+            if (!street.getCity().getId().equals(city.getId())) {
+                throw new ResourceNotFoundException(STREET_NOT_FOUND);
+            }
         }
 
         Place place = getOrCreatePlace(city, street, createdBy);
