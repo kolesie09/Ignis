@@ -64,6 +64,7 @@ public class DepartureCardService {
     private final VehicleToCardRepository vehicleToCardRepository;
     private final FirefighterActionRoleRepository firefighterActionRoleRepository;
     private final TypeCardRepository typeCardRepository;
+    private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
 
 
     public DepartureCardService(
@@ -109,7 +110,11 @@ public class DepartureCardService {
                         "Nie znaleziono strażaka dla użytkownika: " + login
                 ));
         City city = cityRepository.findById(request.getCityId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono miejscowości."));
+                .orElseThrow(() -> new ResourceNotFoundException(CITY_NOT_FOUND));
+
+        if(!city.getFireStation().getId().equals(fireStation.getId())){
+                throw new ResourceNotFoundException(CITY_NOT_FOUND);
+        }
 
         Street street = null;
 
@@ -377,7 +382,11 @@ public class DepartureCardService {
                 ));
 
         City city = cityRepository.findById(request.getCityId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono miejscowości."));
+                .orElseThrow(() -> new ResourceNotFoundException(CITY_NOT_FOUND));
+
+        if(!city.getFireStation().getId().equals(fireStationId)){
+                throw new ResourceNotFoundException(CITY_NOT_FOUND);
+        }
 
         Street street = null;
 
