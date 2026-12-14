@@ -143,8 +143,6 @@ const getVehicleIdFromCardVehicle = (vehicleCrew) => {
 
 export default function CardEdit() {
   const today = new Date();
-  const nextYear = new Date(today);
-  nextYear.setFullYear(today.getFullYear() + 1);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -167,6 +165,7 @@ export default function CardEdit() {
   const [timeDeparture, setTimeDeparture] = useState("18:30");
   const [timeArrival, setTimeArrival] = useState("18:30");
   const [date, setDate] = useState(toISODate(today));
+  const [returnDate, setReturnDate] = useState(toISODate(today));
 
   const [locations, setLocations] = useState([]);
   const [streets, setStreets] = useState([]);
@@ -238,6 +237,7 @@ export default function CardEdit() {
 
         setDepartureNumber(String(data.departureNumber ?? ""));
         setDate(data.departureDate ?? "");
+        setReturnDate(data.returnDate ?? data.departureDate ?? "");
 
         setTimeDeparture(
           data.hourDeparture ? data.hourDeparture.slice(0, 5) : "",
@@ -850,6 +850,9 @@ export default function CardEdit() {
     if (!date) {
       errors.date = "Wybierz datę zdarzenia.";
     }
+    if (!returnDate) {
+      errors.returnDate = "Wybierz datę powrotu.";
+    }
 
     if (!timeDeparture) {
       errors.timeDeparture = "Podaj godzinę rozpoczęcia.";
@@ -859,9 +862,14 @@ export default function CardEdit() {
       errors.timeArrival = "Podaj godzinę zakończenia.";
     }
 
-    if (timeDeparture && timeArrival && timeArrival < timeDeparture) {
-      errors.timeArrival =
-        "Godzina zakończenia nie może być wcześniejsza niż rozpoczęcia.";
+    if (
+      date &&
+      returnDate &&
+      timeDeparture &&
+      timeArrival &&
+      `${returnDate}T${timeArrival}` <= `${date}T${timeDeparture}`
+    ) {
+      errors.returnDate = "Powrót musi być później niż wyjazd.";
     }
 
     if (!location) {
@@ -884,7 +892,7 @@ export default function CardEdit() {
       errors.reason = "Wybierz powód wyjazdu.";
     }
 
-    const selectedVehicles = Object.entries(crews).filter(([_, crew]) => {
+    const selectedVehicles = Object.entries(crews).filter(([, crew]) => {
       return (
         crew.driver || crew.commander || (crew.firefighters || []).some(Boolean)
       );
@@ -917,7 +925,7 @@ export default function CardEdit() {
     }
 
     const selectedCrews = Object.entries(crews)
-      .filter(([_, crew]) => {
+      .filter(([, crew]) => {
         return (
           crew.driver ||
           crew.commander ||
@@ -936,6 +944,7 @@ export default function CardEdit() {
     const departureCardData = {
       departureNumber: departureNumber ? Number(departureNumber) : null,
       date,
+      returnDate,
       timeDeparture,
       timeArrival,
       cityId: location ? Number(location) : null,
@@ -1045,12 +1054,28 @@ export default function CardEdit() {
             <DateInput
               className="mt-5"
               value={date}
-              onChange={setDate}
+              onChange={(value) => {
+                setDate(value);
+                setReturnDate(value);
+              }}
               label="Data zdarzenia: "
               dayStep={1}
               min="2000-01-01"
-              max={toISODate(nextYear)}
+              max={toISODate(today)}
               error={formErrors.date}
+            />
+            <DateInput
+              className="mt-5"
+              value={returnDate}
+              onChange={(value) => {
+                setReturnDate(value);
+                clearFormError("returnDate");
+              }}
+              label="Data powrotu: "
+              dayStep={1}
+              min="2000-01-01"
+              max={toISODate(today)}
+              error={formErrors.returnDate}
             />
           </CardBody>
         </Card>
