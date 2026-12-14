@@ -4,11 +4,15 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import lombok.Getter;
+
+@Getter
 public class DepartureCardDetailsResponse {
 
     private Long id;
     private Integer departureNumber;
     private LocalDate departureDate;
+    private LocalDate returnDate;
     private LocalTime hourDeparture;
     private LocalTime hourReturn;
 
@@ -31,6 +35,7 @@ public class DepartureCardDetailsResponse {
             Long id,
             Integer departureNumber,
             LocalDate departureDate,
+            LocalDate returnDate,
             LocalTime hourDeparture,
             LocalTime hourReturn,
             Long cityId,
@@ -50,6 +55,7 @@ public class DepartureCardDetailsResponse {
         this.id = id;
         this.departureNumber = departureNumber;
         this.departureDate = departureDate;
+        this.returnDate = returnDate;
         this.hourDeparture = hourDeparture;
         this.hourReturn = hourReturn;
         this.cityId = cityId;
@@ -67,76 +73,6 @@ public class DepartureCardDetailsResponse {
         this.trip = trip;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Long getCityId() {
-        return cityId;
-    }
-
-    public Long getStreetId() {
-        return streetId;
-    }
-
-    public Long getIncidentTypeId() {
-        return incidentTypeId;
-    }
-
-    public Long getIncidentId() {
-        return incidentId;
-    }
-
-    public String getIncidentTypeName() {
-        return incidentTypeName;
-    }
-
-    public Integer getDepartureNumber() {
-        return departureNumber;
-    }
-
-    public LocalDate getDepartureDate() {
-        return departureDate;
-    }
-
-    public LocalTime getHourDeparture() {
-        return hourDeparture;
-    }
-
-    public LocalTime getHourReturn() {
-        return hourReturn;
-    }
-
-    public String getCityName() {
-        return cityName;
-    }
-
-    public String getStreetName() {
-        return streetName;
-    }
-
-    public String getIncidentName() {
-        return incidentName;
-    }
-
-    public String getTypeCardName() {
-        return typeCardName;
-    }
-
-    public String getCommanderName() {
-        return commanderName;
-    }
-
-    public String getCreatedByName() {
-        return createdByName;
-    }
-
-    public List<VehicleCrewResponse> getVehicles() {
-        return vehicles;
-    }
-
-    public Integer getTrip() {
-        return trip;
-    }
+   
 
 }

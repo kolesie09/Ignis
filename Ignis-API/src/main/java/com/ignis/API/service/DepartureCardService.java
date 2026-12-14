@@ -334,6 +334,7 @@ public class DepartureCardService {
                 card.getId(),
                 card.getDepartureNumber(),
                 card.getDepartureDate(),
+                card.getReturnDate(),
                 card.getDepartureTime(),
                 card.getReturnTime(),
                 city.getId(),
