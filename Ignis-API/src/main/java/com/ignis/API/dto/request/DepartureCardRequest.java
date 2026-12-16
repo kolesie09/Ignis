@@ -5,11 +5,9 @@ import java.time.LocalTime;
 import java.util.List;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -39,7 +37,7 @@ public class DepartureCardRequest {
     private Long streetId;
 
     @NotNull(message = "Liczba kilometrów jest wymagana")
-    @PositiveOrZero(message = "Liczba kilometrów nie może być ujemna")
+    @Positive(message = "Liczba kilometrów musi być większa od zera")
     private Integer distance;
 
     @NotNull(message = "Powód wyjazdu jest wymagany")
