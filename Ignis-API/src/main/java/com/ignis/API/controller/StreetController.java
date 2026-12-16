@@ -18,6 +18,8 @@ import com.ignis.API.dto.response.StreetResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.StreetService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/streets")
 public class StreetController {
@@ -41,8 +43,8 @@ public class StreetController {
     }
 
     @PostMapping
-    public ResponseEntity<StreetResponse> createStreet(@RequestBody CreateStreetRequest request,
-            Authentication authentication,
+    public ResponseEntity<StreetResponse> createStreet(@Valid @RequestBody CreateStreetRequest request,
+                    Authentication authentication,
             @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId) {
         String login = authentication.getName();
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);

@@ -47,7 +47,7 @@ public class StreetService {
     }
 
     public StreetResponse createStreet(String login, CreateStreetRequest request, FireStation fireStation) {
-
+        String name = request.getName().trim();
         // Pobierz strażaka na podstawie loginu
         Firefighter firefighter = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + login));
@@ -57,16 +57,17 @@ public class StreetService {
         City city = findCityInStation(request.getCityId(), fireStation);
 
         // Sprawdź, czy ulica o tej samej nazwie już istnieje w danym mieście
-        streetRepository.findByNameAndCity(request.getName(), city)
+        streetRepository.findByNameAndCity(name, city)
                 .ifPresent(street -> {
-                    throw new DuplicateResourceException("Ulica już istnieje: " + request.getName());
+                    throw new DuplicateResourceException("Ulica już istnieje: " + name);
 
                 });
 
+       
         // Utwórz nową ulicę
         Street street = new Street(
-                request.getName(),
-                city,
+                name,
+                        city,
                 firefighter
         );
 
