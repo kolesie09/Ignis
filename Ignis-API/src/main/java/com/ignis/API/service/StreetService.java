@@ -7,9 +7,11 @@ import org.springframework.stereotype.Service;
 import com.ignis.API.dto.request.CreateStreetRequest;
 import com.ignis.API.dto.response.StreetResponse;
 import com.ignis.API.entity.City;
+import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.Street;
 import com.ignis.API.exception.DuplicateResourceException;
+import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.CityRepository;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.StreetRepository;
@@ -20,6 +22,7 @@ public class StreetService {
     private final StreetRepository streetRepository;
     private final CityRepository cityRepository;
     private final FirefighterRepository firefighterRepository;
+    private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
 
     public StreetService(
             StreetRepository streetRepository,
@@ -31,9 +34,13 @@ public class StreetService {
         this.firefighterRepository = firefighterRepository;
     }
 
-    public List<StreetResponse> getStreetsByCity(Long cityId) {
+    public List<StreetResponse> getStreetsByCity(Long cityId, FireStation fireStation) {
         City city = cityRepository.findById(cityId)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono miasta o ID: " + cityId));
+                .orElseThrow(() -> new ResourceNotFoundException(CITY_NOT_FOUND));
+
+        if (!city.getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(CITY_NOT_FOUND);
+        }
 
         return streetRepository.findByCity(city)
                 .stream()
