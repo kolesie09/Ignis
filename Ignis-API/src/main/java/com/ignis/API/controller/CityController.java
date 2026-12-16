@@ -1,6 +1,9 @@
 package com.ignis.API.controller;
 
 import com.ignis.API.service.FireStationService;
+
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -45,9 +48,9 @@ public class CityController {
     // Endpoint do tworzenia nowego miasta dla aktualnie zalogowanego użytkownika
     @PostMapping
     public ResponseEntity<CityResponse> createCity(
-            @RequestBody CreateCityRequest request,
-            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
-                    Authentication authentication) {
+            @Valid @RequestBody CreateCityRequest request,
+                    @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
         String login = authentication.getName();
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 

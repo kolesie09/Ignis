@@ -40,17 +40,20 @@ public class CityService {
     }
 
     public CityResponse createCity(String login, CreateCityRequest request, FireStation fireStation) {
+
+        String name = request.getName().trim();
+
         Firefighter firefighter = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + login));
 
-        cityRepository.findByNameAndFireStation(request.getName(), fireStation)
+        cityRepository.findByNameAndFireStation(name, fireStation)
                 .ifPresent(city -> {
-                    throw new DuplicateResourceException("Miasto już istnieje: " + request.getName());
+                    throw new DuplicateResourceException("Miasto już istnieje: " + name);
                 });
 
         City city = new City(
-                request.getName(),
-                fireStation,
+                name,
+                        fireStation,
                 firefighter
         );
 
