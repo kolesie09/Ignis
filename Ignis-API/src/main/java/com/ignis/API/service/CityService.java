@@ -10,6 +10,7 @@ import com.ignis.API.entity.City;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.exception.DuplicateResourceException;
+import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.CityRepository;
 import com.ignis.API.repository.FirefighterRepository;
 
@@ -38,18 +39,18 @@ public class CityService {
                 .toList();
     }
 
-    public CityResponse createCity(String login, CreateCityRequest request) {
+    public CityResponse createCity(String login, CreateCityRequest request, FireStation fireStation) {
         Firefighter firefighter = firefighterRepository.findByUserLogin(login)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono strażaka dla użytkownika: " + login));
+                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + login));
 
-        cityRepository.findByNameAndFireStation(request.getName(), firefighter.getFireStation())
+        cityRepository.findByNameAndFireStation(request.getName(), fireStation)
                 .ifPresent(city -> {
                     throw new DuplicateResourceException("Miasto już istnieje: " + request.getName());
                 });
 
         City city = new City(
                 request.getName(),
-                firefighter.getFireStation(),
+                fireStation,
                 firefighter
         );
 

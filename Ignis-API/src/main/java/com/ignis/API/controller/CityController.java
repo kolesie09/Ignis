@@ -46,9 +46,11 @@ public class CityController {
     @PostMapping
     public ResponseEntity<CityResponse> createCity(
             @RequestBody CreateCityRequest request,
-            Authentication authentication) {
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+                    Authentication authentication) {
         String login = authentication.getName();
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
 
-        return ResponseEntity.ok(cityService.createCity(login, request));
+        return ResponseEntity.ok(cityService.createCity(login, request, fireStation));
     }
 }
