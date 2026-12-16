@@ -42,9 +42,11 @@ public class StreetController {
 
     @PostMapping
     public ResponseEntity<StreetResponse> createStreet(@RequestBody CreateStreetRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId) {
         String login = authentication.getName();
-        return ResponseEntity.ok(streetService.createStreet(login, request));
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        return ResponseEntity.ok(streetService.createStreet(login, request, fireStation));
     }
 
 }

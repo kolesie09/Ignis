@@ -35,12 +35,7 @@ public class StreetService {
     }
 
     public List<StreetResponse> getStreetsByCity(Long cityId, FireStation fireStation) {
-        City city = cityRepository.findById(cityId)
-                .orElseThrow(() -> new ResourceNotFoundException(CITY_NOT_FOUND));
-
-        if (!city.getFireStation().getId().equals(fireStation.getId())) {
-            throw new ResourceNotFoundException(CITY_NOT_FOUND);
-        }
+        City city = findCityInStation(cityId, fireStation);
 
         return streetRepository.findByCity(city)
                 .stream()
@@ -51,15 +46,15 @@ public class StreetService {
                 .toList();
     }
 
-    public StreetResponse createStreet(String login, CreateStreetRequest request) {
+    public StreetResponse createStreet(String login, CreateStreetRequest request, FireStation fireStation) {
 
         // Pobierz strażaka na podstawie loginu
         Firefighter firefighter = firefighterRepository.findByUserLogin(login)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono strażaka dla użytkownika: " + login));
+                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + login));
 
         // Pobierz miasto na podstawie ID z requestu
-        City city = cityRepository.findById(request.getCityId())
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono miasta o ID: " + request.getCityId()));
+
+        City city = findCityInStation(request.getCityId(), fireStation);
 
         // Sprawdź, czy ulica o tej samej nazwie już istnieje w danym mieście
         streetRepository.findByNameAndCity(request.getName(), city)
@@ -83,5 +78,17 @@ public class StreetService {
                 savedStreet.getId(),
                 savedStreet.getName()
         );
+    }
+
+    private City findCityInStation(Long cityId, FireStation fireStation) {
+        City city = cityRepository.findById(cityId)
+                .orElseThrow(() -> new ResourceNotFoundException(CITY_NOT_FOUND));
+
+        if (!city.getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(CITY_NOT_FOUND);
+        }
+
+        return city;
+
     }
 }
