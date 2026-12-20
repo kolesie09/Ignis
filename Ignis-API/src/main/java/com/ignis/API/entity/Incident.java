@@ -11,7 +11,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
+@Getter
 @Entity
 @Table(name = "incident")
 public class Incident {
@@ -33,32 +35,19 @@ public class Incident {
     @Column(name = "date_log")
     private LocalDateTime dateLog;
 
-    public Incident() {
-    }
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fire_station_id", nullable = false)
+    private FireStation fireStation;
 
-    public Incident(String name, IncidentType incidentType, Firefighter createdBy) {
+    public Incident(String name, IncidentType incidentType, Firefighter createdBy, FireStation fireStation) {
         this.name = name;
         this.incidentType = incidentType;
         this.createdBy = createdBy;
+        this.fireStation = fireStation;
     }
 
-    public Long getId() {
-        return id;
+    protected Incident() {
     }
 
-    public String getName() {
-        return name;
-    }
 
-    public IncidentType getIncidentType() {
-        return incidentType;
-    }
-
-    public Firefighter getCreatedBy() {
-        return createdBy;
-    }
-
-    public LocalDateTime getDateLog() {
-        return dateLog;
-    }
 }

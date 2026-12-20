@@ -1,23 +1,12 @@
 package com.ignis.API.dto.request;
 
-public class IncidentRequest {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-    private String name;
-    private Long incidentTypeId;
+public record IncidentRequest(
+        @NotBlank(message = "Nazwa jest wymagana") @Size(max = 100, message = "Liczba znaków nie może być większa niż 100") String name,
+        @NotNull(message = "Typ powodu wyjazdu musi być wybrany") Long incidentTypeId) {
 
-    public String getName() {
-        return name;
-    }
 
-    public Long getIncidentTypeId() {
-        return incidentTypeId;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setIncidentTypeId(Long incidentTypeId) {
-        this.incidentTypeId = incidentTypeId;
-    }
 }
