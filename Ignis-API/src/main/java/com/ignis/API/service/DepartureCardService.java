@@ -65,6 +65,7 @@ public class DepartureCardService {
     private final TypeCardRepository typeCardRepository;
     private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
     private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
+    private static final String INCIDENT_NOT_FOUND = "Nie znaleziono powodu wyjazdu.";
 
 
     public DepartureCardService(
@@ -128,7 +129,11 @@ public class DepartureCardService {
         }
 
         Incident incident = incidentRepository.findById(request.getIncidentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono powodu wyjazdu."));
+                .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_NOT_FOUND));
+
+        if (!incident.getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(INCIDENT_NOT_FOUND);
+        }
 
         EmailStatus emailStatus = emailStatusRepository.findByName("Nie wysłano")
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono statusu e-mail: Nie wysłano."));
@@ -406,7 +411,11 @@ public class DepartureCardService {
         Place place = getOrCreatePlace(city, street, createdBy);
 
         Incident incident = incidentRepository.findById(request.getIncidentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono powodu wyjazdu."));
+                .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_NOT_FOUND));
+
+        if (!incident.getFireStation().getId().equals(fireStationId)) {
+            throw new ResourceNotFoundException(INCIDENT_NOT_FOUND);
+        }
 
         if (request.getCrews() == null || request.getCrews().isEmpty()) {
             throw new ResourceNotFoundException("Nie wskazano obsady pojazdu.");
