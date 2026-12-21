@@ -22,6 +22,9 @@ public class StatusVehicle {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Column(name = "can_depart", nullable = false)
+    private boolean canDepart;
+
     @ManyToOne
     @JoinColumn(name = "created_by_id", nullable = false)
     private User createdBy;
