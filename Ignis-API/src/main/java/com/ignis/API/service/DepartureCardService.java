@@ -66,6 +66,7 @@ public class DepartureCardService {
     private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
     private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
     private static final String INCIDENT_NOT_FOUND = "Nie znaleziono powodu wyjazdu.";
+    private static final String VEHICLE_NOT_FOUND = "Nie znaleziono pojazdu.";
 
 
     public DepartureCardService(
@@ -197,7 +198,11 @@ public class DepartureCardService {
         // Zapisz powiązania pojazdów z kartą i przypisz role strażakom
         for (VehicleCrewRequest crew : request.getCrews()) {
             Garage garage = garageRepository.findById(crew.getVehicleId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono pojazdu."));
+                    .orElseThrow(() -> new ResourceNotFoundException(VEHICLE_NOT_FOUND));
+
+            if (!garage.getFireStation().getId().equals(card.getFireStation().getId())) {
+                throw new ResourceNotFoundException(VEHICLE_NOT_FOUND);
+            }
             VehicleToCard vehicleToCard = vehicleToCardRepository.save(
                     new VehicleToCard(card, garage)
             );
