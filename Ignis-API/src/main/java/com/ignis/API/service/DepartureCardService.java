@@ -67,6 +67,7 @@ public class DepartureCardService {
     private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
     private static final String INCIDENT_NOT_FOUND = "Nie znaleziono powodu wyjazdu.";
     private static final String VEHICLE_NOT_FOUND = "Nie znaleziono pojazdu.";
+    private static final String FIREFIGHTER_NOT_FOUND = "Nie znaleziono strażaka.";
 
 
     public DepartureCardService(
@@ -236,7 +237,11 @@ public class DepartureCardService {
             TypeFunction typeFunction
     ) {
         Firefighter firefighter = firefighterRepository.findById(firefighterId)
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka."));
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
+
+        if (!firefighter.getFireStation().getId().equals(vehicleToCard.getCard().getFireStation().getId())) {
+            throw new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND);
+        }
 
         firefighterActionRoleRepository.save(
                 new FirefighterActionRole(vehicleToCard, typeFunction, firefighter)
