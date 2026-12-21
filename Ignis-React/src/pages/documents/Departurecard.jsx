@@ -134,11 +134,13 @@ export default function DepartureCard() {
 
         const data = await response.json();
 
-        const vehicleOptions = data.map((vehicle) => ({
-          id: String(vehicle.id),
-          title: vehicle.title,
-          places: vehicle.places,
-        }));
+        const vehicleOptions = data
+          .filter((vehicle) => vehicle.canDepart == true)
+          .map((vehicle) => ({
+            id: String(vehicle.id),
+            title: vehicle.title,
+            places: vehicle.places,
+          }));
 
         setVehicles(vehicleOptions);
 

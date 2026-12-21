@@ -52,7 +52,8 @@ public class VehicleService {
                         vehicle.getPlaces(),
                         vehicle.getCarMarkings(),
                         vehicle.getStatusVehicle().getName(),
-                        vehicle.getTypeOfDrivingLicence().getName()
+                        vehicle.getTypeOfDrivingLicence().getName(),
+                        vehicle.getStatusVehicle().isCanDepart()
                 )).toList();
     }
 

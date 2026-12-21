@@ -6,6 +6,7 @@ public record VehicleResponse(
     Integer firefightersCount,
     String carMarkings,
     String statusName,
-    String drivingLicenceCategory
+        String drivingLicenceCategory,
+        boolean canDepart
         ) {
 } 
