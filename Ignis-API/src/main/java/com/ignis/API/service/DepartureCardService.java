@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -180,7 +181,7 @@ public class DepartureCardService {
 
         Card savedCard = cardRepository.save(card);
 
-        saveCrews(request, savedCard);
+        saveCrews(request, savedCard, Set.of());
 
         return new DepartureCardResponse(
                 savedCard.getId(),
@@ -190,7 +191,7 @@ public class DepartureCardService {
     }
 
     // Metoda pomocnicza do zapisywania załóg pojazdów i przypisywania ról strażakom
-    private void saveCrews(DepartureCardRequest request, Card card) {
+    private void saveCrews(DepartureCardRequest request, Card card, Set<Long> allowedVehicleIds) {
         if (request.getCrews() == null || request.getCrews().isEmpty()) {
             return;
         }
@@ -205,9 +206,16 @@ public class DepartureCardService {
             Garage garage = garageRepository.findById(crew.getVehicleId())
                     .orElseThrow(() -> new ResourceNotFoundException(VEHICLE_NOT_FOUND));
 
+
             if (!garage.getFireStation().getId().equals(card.getFireStation().getId())) {
                 throw new ResourceNotFoundException(VEHICLE_NOT_FOUND);
             }
+
+            if (!garage.getStatusVehicle().isCanDepart() && !allowedVehicleIds.contains(garage.getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pojazd " + garage.getCarOperationalNumber()
+                        + " nie może wyjechać (status: " + garage.getStatusVehicle().getName() + ").");
+            }
+
             Set<Long> people = new HashSet<>();
 
             if (crew.getDriverId() != null) {
@@ -406,7 +414,6 @@ public class DepartureCardService {
 
         validateDates(request);
         validateCrews(request);
-        
 
         Card parentCard = cardRepository.findById(parentCardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
@@ -418,6 +425,11 @@ public class DepartureCardService {
         if (!parentCard.getIsActive()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ta karta została już poprawiona. Odśwież stronę i edytuj aktualną wersję.");
         }
+
+        Set<Long> parentVehicleIds = vehicleToCardRepository.findByCardId(parentCard.getId())
+                .stream()
+                .map(vehicleToCard -> vehicleToCard.getGarage().getId())
+                .collect(Collectors.toSet());
 
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -514,7 +526,7 @@ public class DepartureCardService {
 
         Card savedCard = cardRepository.save(newCard);
 
-        saveCrews(request, savedCard);
+        saveCrews(request, savedCard, parentVehicleIds);
 
         return new DepartureCardResponse(savedCard.getId(), savedCard.getDepartureNumber(), "Rewizja karty wyjazdu została zapisana.");
     }
