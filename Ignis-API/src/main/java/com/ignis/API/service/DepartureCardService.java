@@ -218,7 +218,7 @@ public class DepartureCardService {
                 people.add(crew.getCommanderId());
             }
 
-            if (crew.getCommanderId() != null) {
+            if (crew.getFirefighterIds() != null) {
                 people.addAll(crew.getFirefighterIds());
             }
 
