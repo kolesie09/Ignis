@@ -148,11 +148,11 @@ public class DepartureCardService {
                 .stream()
                 .filter(crew -> crew.getCommanderId() != null)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Nie wskazano dowódcy."))
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND))
                 .getCommanderId();
 
         Firefighter commander = firefighterRepository.findById(commanderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono dowódcy."));
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
         TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
@@ -434,11 +434,11 @@ public class DepartureCardService {
                 .stream()
                 .filter(crew -> crew.getCommanderId() != null)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Nie wskazano dowódcy."))
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND))
                 .getCommanderId();
 
         Firefighter commander = firefighterRepository.findById(commanderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono dowódcy."));
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
         TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
