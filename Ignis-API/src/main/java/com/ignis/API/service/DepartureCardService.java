@@ -3,9 +3,12 @@ package com.ignis.API.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -106,6 +109,7 @@ public class DepartureCardService {
     @Transactional
     public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login, FireStation fireStation) {
         validateDates(request);
+        validateCrews(request);
         int year = request.getDate().getYear();
         int departureNumber = cardRepository.findMaxNumberInYear(fireStation.getId(), LocalDate.of(year, 1,1), LocalDate.of(year, 12, 31))+1;
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
@@ -148,7 +152,7 @@ public class DepartureCardService {
                 .stream()
                 .filter(crew -> crew.getCommanderId() != null)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie wskazano dowódcy."))
                 .getCommanderId();
 
         Firefighter commander = firefighterRepository.findById(commanderId)
@@ -192,6 +196,7 @@ public class DepartureCardService {
             return;
         }
 
+
         TypeFunction driverFunction = getTypeFunction("Kierowca");
         TypeFunction commanderFunction = getTypeFunction("Dowódca");
         TypeFunction firefighterFunction = getTypeFunction("Strażak");
@@ -204,6 +209,25 @@ public class DepartureCardService {
             if (!garage.getFireStation().getId().equals(card.getFireStation().getId())) {
                 throw new ResourceNotFoundException(VEHICLE_NOT_FOUND);
             }
+            Set<Long> people = new HashSet<>();
+
+            if (crew.getDriverId() != null) {
+                people.add(crew.getDriverId());
+            }
+
+            if (crew.getCommanderId() != null) {
+                people.add(crew.getCommanderId());
+            }
+
+            if (crew.getCommanderId() != null) {
+                people.addAll(crew.getFirefighterIds());
+            }
+
+            if (people.size() > garage.getPlaces()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Pojazd " + garage.getCarOperationalNumber() + " ma tylko " + garage.getPlaces() + " miejsc.");
+            }
+
             VehicleToCard vehicleToCard = vehicleToCardRepository.save(
                     new VehicleToCard(card, garage)
             );
@@ -382,6 +406,7 @@ public class DepartureCardService {
     public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login, Long fireStationId) {
 
         validateDates(request);
+        validateCrews(request);
         
 
         Card parentCard = cardRepository.findById(parentCardId)
@@ -434,7 +459,7 @@ public class DepartureCardService {
                 .stream()
                 .filter(crew -> crew.getCommanderId() != null)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie wskazano dowódcy."))
                 .getCommanderId();
 
         Firefighter commander = firefighterRepository.findById(commanderId)
@@ -509,6 +534,38 @@ public class DepartureCardService {
         if(request.getDate().isAfter(today))
         {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data wyjazdu nie może być w przyszłości");
+        }
+    }
+
+    private void validateCrews(DepartureCardRequest request) {
+        Set<Long> everyoneOnCard = new HashSet<>();
+
+        for (VehicleCrewRequest crew : request.getCrews()) {
+            Set<Long> peopleInVehicle = new HashSet<>();
+
+            if (crew.getDriverId() != null) {
+                peopleInVehicle.add(crew.getDriverId());
+            }
+
+            if (crew.getCommanderId() != null) {
+                peopleInVehicle.add(crew.getCommanderId());
+            }
+
+            if (crew.getFirefighterIds() != null) {
+                for (Long firefighterId : crew.getFirefighterIds()) {
+                    if (!peopleInVehicle.add(firefighterId)) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "Ta sama osoba nie może mieć kilku ról w jednym pojeździe.");
+                    }
+                }
+            }
+
+            for (Long personId : peopleInVehicle) {
+                if (!everyoneOnCard.add(personId)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Ta sama osoba nie może być w kilku pojazdach.");
+                }
+            }
         }
     }
 }
