@@ -1010,6 +1010,8 @@ export default function DepartureCard() {
                     allowedDrivers={(eligibleDrivers[vehicle.id] ?? []).map(
                       String,
                     )}
+                    driverError={formErrors[`crew_${vehicle.id}_driver`]}
+                    commanderError={formErrors[`crew_${vehicle.id}_commander`]}
                   />
                 ))
               )}

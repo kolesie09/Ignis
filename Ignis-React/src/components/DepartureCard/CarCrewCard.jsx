@@ -13,6 +13,8 @@ export default function CrewCar({
   places = 6,
   exclude = [],
   enableAutoAssign = false,
+  driverError,
+  commanderError,
 }) {
   const firefightersCount = Math.max(Number(places) - 2, 0);
 
@@ -184,6 +186,7 @@ export default function CrewCar({
           label="Kierowca: "
           placeholder="— wybierz kierowcę —"
           required
+          error={driverError}
         />
 
         <SelectInput
@@ -194,6 +197,7 @@ export default function CrewCar({
           label="Dowódca: "
           placeholder="— wybierz dowódcę —"
           required
+          error={commanderError}
         />
 
         {Array.from({ length: firefightersCount }).map((_, index) => (
