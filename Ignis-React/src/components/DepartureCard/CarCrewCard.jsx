@@ -45,11 +45,15 @@ export default function CrewCar({
   const valueOf = (option) =>
     typeof option === "string" ? option : (option?.value ?? "");
 
-  const filteredOptionsFor = (currentValue) =>
+  const filteredOptionsFor = (currentValue, alsoAllow) =>
     normTeams.filter((option) => {
       const optionValue = valueOf(option);
 
       if (optionValue === currentValue) {
+        return true;
+      }
+
+      if (alsoAllow === null && optionValue === alsoAllow) {
         return true;
       }
 
@@ -182,7 +186,7 @@ export default function CrewCar({
         <SelectInput
           value={driver}
           onChange={setDriver}
-          options={driverOptions}
+          options={filteredOptionsFor(driver, commander)}
           label="Kierowca: "
           placeholder="— wybierz kierowcę —"
           required
@@ -193,7 +197,7 @@ export default function CrewCar({
           className="mt-5"
           value={commander}
           onChange={setCommander}
-          options={filteredOptionsFor(commander)}
+          options={filteredOptionsFor(commander, driver)}
           label="Dowódca: "
           placeholder="— wybierz dowódcę —"
           required
