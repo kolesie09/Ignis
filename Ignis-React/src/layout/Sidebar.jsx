@@ -67,9 +67,6 @@ export default function Sidebar({ open, onOpenChange }) {
               icon={FileText}
               subItems={[
                 { label: "Karta wyjazdu", to: "/documents/departurecard" }, // Zmieniono z "/documents/departurecard"
-                { label: "Karta szkoleń", to: "#billing" },
-                { label: "Karta ćwiczeń", to: "#invoice" },
-                { label: "Karta kierowcy", to: "#invoice" },
                 { label: "Historia", to: "/documents/history" },
               ]}
               onNavigate={() => onOpenChange(false)}
@@ -82,9 +79,6 @@ export default function Sidebar({ open, onOpenChange }) {
                   label: "Strażackie",
                   to: "/statistics/firefighterstatistics",
                 }, // Zmieniono z "/statistics/firefighter"
-                { label: "Karta szkoleń", to: "#billing" },
-                { label: "Karta ćwiczeń", to: "#invoice" },
-                { label: "Karta kierowcy", to: "#invoice" },
               ]}
               onNavigate={() => onOpenChange(false)}
             />
@@ -103,26 +97,6 @@ export default function Sidebar({ open, onOpenChange }) {
                     ]
                   : []), // Zmieniono z "/administration/myaccount"
                 { label: "Składki", to: "administration/membershipfees" },
-                { label: "Karta ćwiczeń", to: "#invoice" },
-                { label: "Karta kierowcy", to: "#invoice" },
-              ]}
-              onNavigate={() => onOpenChange(false)}
-            />
-
-            <SidebarItem
-              label="Pages"
-              icon={FileText}
-              subItems={["Settings", "Kanban", "Calendar"]}
-              onNavigate={() => onOpenChange(false)}
-            />
-
-            <SidebarItem
-              label="Sales"
-              icon={ShoppingBag}
-              subItems={[
-                { label: "Products", href: "#products" },
-                { label: "Billing", href: "#billing" },
-                { label: "Invoice", href: "#invoice" },
               ]}
               onNavigate={() => onOpenChange(false)}
             />
