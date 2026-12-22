@@ -230,13 +230,18 @@ public class DepartureCardService {
 
             Set<Long> people = new HashSet<>();
 
-            if (crew.getDriverId() != null) {
-                people.add(crew.getDriverId());
+            if (crew.getDriverId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Pojazd " + garage.getCarOperationalNumber() + " nie posiada kierowcy.");
             }
 
-            if (crew.getCommanderId() != null) {
-                people.add(crew.getCommanderId());
+            if (crew.getCommanderId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pojazd " + garage.getCarOperationalNumber()
+                        + " nie posiada dowódcy. Jeśli dowodzi kierowca, wybierz go także jako dowódcę.");
             }
+
+            people.add(crew.getDriverId());
+            people.add(crew.getCommanderId());
 
             if (crew.getFirefighterIds() != null) {
                 people.addAll(crew.getFirefighterIds());
