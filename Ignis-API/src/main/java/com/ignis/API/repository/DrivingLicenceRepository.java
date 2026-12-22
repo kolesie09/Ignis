@@ -10,4 +10,6 @@ public interface DrivingLicenceRepository extends JpaRepository<DrivingLicence, 
 
     List<DrivingLicence> findAllByUserId(Long userId);
 
+    boolean existsByUserIdAndTypeOfDrivingLicenceId(Long userId, Long typeOfDrivinglicenceId);
+
 }
