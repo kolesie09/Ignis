@@ -49,6 +49,8 @@ import com.ignis.API.repository.StreetRepository;
 import com.ignis.API.repository.TypeCardRepository;
 import com.ignis.API.repository.TypeFunctionRepository;
 import com.ignis.API.repository.VehicleToCardRepository;
+import com.ignis.API.repository.DrivingLicenceRepository;
+import com.ignis.API.repository.LicenceForEmergencyRepository;
 
 @Service
 public class DepartureCardService {
@@ -66,6 +68,9 @@ public class DepartureCardService {
     private final VehicleToCardRepository vehicleToCardRepository;
     private final FirefighterActionRoleRepository firefighterActionRoleRepository;
     private final TypeCardRepository typeCardRepository;
+    private final LicenceForEmergencyRepository licenceForEmergencyRepository;
+    private final DrivingLicenceRepository drivingLicenceRepository;
+
     private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
     private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
     private static final String INCIDENT_NOT_FOUND = "Nie znaleziono powodu wyjazdu.";
@@ -86,7 +91,9 @@ public class DepartureCardService {
             TypeFunctionRepository typeFunctionRepository,
             VehicleToCardRepository vehicleToCardRepository,
             FirefighterActionRoleRepository firefighterActionRoleRepository,
-            TypeCardRepository typeCardRepository
+            TypeCardRepository typeCardRepository,
+            DrivingLicenceRepository drivingLicenceRepository,
+            LicenceForEmergencyRepository licenceForEmergencyRepository
 
     ) {
         this.cardRepository = cardRepository;
@@ -102,6 +109,8 @@ public class DepartureCardService {
         this.vehicleToCardRepository = vehicleToCardRepository;
         this.firefighterActionRoleRepository = firefighterActionRoleRepository;
         this.typeCardRepository = typeCardRepository;
+        this.drivingLicenceRepository = drivingLicenceRepository;
+        this.licenceForEmergencyRepository = licenceForEmergencyRepository;
 
     }
 
@@ -240,7 +249,8 @@ public class DepartureCardService {
             );
 
             if (crew.getDriverId() != null) {
-                saveFirefighterRole(vehicleToCard, crew.getDriverId(), driverFunction);
+                Firefighter driver = saveFirefighterRole(vehicleToCard, crew.getDriverId(), driverFunction);
+                validateDriver(driver, garage, card.getDepartureDate());
             }
 
             if (crew.getCommanderId() != null) {
@@ -262,7 +272,7 @@ public class DepartureCardService {
     }
 
     // Metoda pomocnicza do zapisywania roli strażaka w akcji
-    private void saveFirefighterRole(
+    private Firefighter saveFirefighterRole(
             VehicleToCard vehicleToCard,
             Long firefighterId,
             TypeFunction typeFunction
@@ -277,6 +287,8 @@ public class DepartureCardService {
         firefighterActionRoleRepository.save(
                 new FirefighterActionRole(vehicleToCard, typeFunction, firefighter)
         );
+
+        return firefighter;
     }
 
     // Metoda pomocnicza do pobierania lub tworzenia miejsca
@@ -578,5 +590,24 @@ public class DepartureCardService {
                 }
             }
         }
+    }
+
+    private void validateDriver(Firefighter driver, Garage garage, LocalDate departureDate) {
+
+        Long userId = driver.getUser().getId();
+
+        if (!drivingLicenceRepository.hasValidLicence(userId, garage.getTypeOfDrivingLicence().getId(),
+                departureDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Kierowca " + driver.getUser().getName() + " " + driver.getUser().getLastName()
+                            + " nie ma ważnego prawa jazdy kat. " + garage.getTypeOfDrivingLicence().getName());
+        }
+
+        if (!licenceForEmergencyRepository.existsByUserIdAndObtainLessThanEqualAndRenewalGreaterThanEqual(
+                userId, departureDate, departureDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kierowca " + driver.getUser().getName() + " "
+                    + driver.getUser().getLastName() + " nie ma ważnej wkładki w dniu wyjazdu.");
+        }
+
     }
 }
