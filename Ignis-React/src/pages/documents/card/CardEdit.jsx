@@ -218,6 +218,8 @@ export default function CardEdit() {
 
   const [crews, setCrews] = useState({});
 
+  const [cardVehicleIds, setCardVehicleIds] = useState([]);
+
   useEffect(() => {
     const fetchCardToEdit = async () => {
       try {
@@ -292,6 +294,8 @@ export default function CardEdit() {
           return acc;
         }, {});
 
+        setCardVehicleIds(Object.keys(mappedCrews));
+
         setCrews((prev) => ({
           ...prev,
           ...mappedCrews,
@@ -324,6 +328,7 @@ export default function CardEdit() {
           id: String(vehicle.id),
           title: vehicle.title,
           places: vehicle.places,
+          canDepart: vehicle.canDepart,
         }));
 
         setVehicles(vehicleOptions);
@@ -999,6 +1004,11 @@ export default function CardEdit() {
       </div>
     );
   }
+
+  const visibleVehicles = vehicles.filter(
+    (vehicle) => vehicle.canDepart || cardVehicleIds.includes(vehicle.id),
+  );
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-3 items-start auto-rows-auto">
@@ -1236,7 +1246,7 @@ export default function CardEdit() {
                   Brak pojazdów w bazie danych.
                 </p>
               ) : (
-                vehicles.map((vehicle) => (
+                visibleVehicles.map((vehicle) => (
                   <CrewCar
                     key={vehicle.id}
                     title={vehicle.title}
