@@ -4,6 +4,7 @@ import SelectInput from "../../components/SelectInput";
 import { Button } from "../../components/Button.jsx";
 
 export default function CrewCar({
+  allowedDrivers = null,
   title = "499z01",
   teams = [],
   value,
@@ -158,6 +159,11 @@ export default function CrewCar({
     });
   };
 
+  const driverOptions = filteredOptionsFor(driver).filter(
+    (option) =>
+      allowedDrivers === null || allowedDrivers.includes(valueOf(option)),
+  );
+
   return (
     <Card className={className}>
       <CardBody className="p-4">
@@ -174,7 +180,7 @@ export default function CrewCar({
         <SelectInput
           value={driver}
           onChange={setDriver}
-          options={filteredOptionsFor(driver)}
+          options={driverOptions}
           label="Kierowca: "
           placeholder="— wybierz kierowcę —"
           required

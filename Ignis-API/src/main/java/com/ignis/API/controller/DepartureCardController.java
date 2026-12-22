@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.DepartureCardRequest;
@@ -20,12 +21,10 @@ import com.ignis.API.dto.response.DepartureCardDetailsResponse;
 import com.ignis.API.dto.response.DepartureCardHistoryResponse;
 import com.ignis.API.dto.response.DepartureCardResponse;
 import com.ignis.API.entity.FireStation;
-import com.ignis.API.entity.Firefighter;
 import com.ignis.API.service.DepartureCardService;
 import com.ignis.API.service.FireStationService;
 
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/departure-cards")

@@ -119,6 +119,32 @@ export default function DepartureCard() {
 
   const [crews, setCrews] = useState({});
 
+  const [eligibleDrivers, setEligibleDrivers] = useState({});
+
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      if (!date) return;
+      try {
+        const response = await apiFetch(
+          `/api/departure-cards/eligible-drivers?date=${date}`,
+        );
+
+        if (!response.ok) {
+          console.error("Nie udało sie pobrać kierowców");
+          return;
+        }
+
+        const data = await response.json();
+
+        setEligibleDrivers(data);
+      } catch (error) {
+        console.error("Błąd podczas pobierania kierowcow: ", error);
+      }
+    };
+
+    fetchDrivers();
+  }, [date]);
+
   // Fetch vehicles on mount
   useEffect(() => {
     const fetchVehicles = async () => {
@@ -981,6 +1007,9 @@ export default function DepartureCard() {
                     onChange={(value) => handleChangeCrew(vehicle.id, value)}
                     places={vehicle.places}
                     exclude={excludeFor(vehicle.id)}
+                    allowedDrivers={(eligibleDrivers[vehicle.id] ?? []).map(
+                      String,
+                    )}
                   />
                 ))
               )}
