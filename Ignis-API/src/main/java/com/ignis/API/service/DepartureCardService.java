@@ -3,8 +3,11 @@ package com.ignis.API.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -610,4 +613,33 @@ public class DepartureCardService {
         }
 
     }
+
+    public Map<Long, List<Long>> getEligibleDrivers(LocalDate date, FireStation fireStation) {
+        List<Garage> vehicles = garageRepository.findByFireStationId(fireStation.getId());
+        List<Firefighter> firefighters = firefighterRepository.findByFireStationIdAndUserActive(fireStation.getId(),
+                true);
+
+        Map<Long, List<Long>> result = new HashMap<>();
+
+        for (Garage vehicle : vehicles) {
+            List<Long> driverIds = new ArrayList<>();
+            Long licenceTypeId = vehicle.getTypeOfDrivingLicence().getId();
+
+            for (Firefighter firefighter : firefighters) {
+
+                Long userId = firefighter.getUser().getId();
+                boolean hasLicence = drivingLicenceRepository.hasValidLicence(userId, licenceTypeId, date);
+                boolean hasEmergencyLicence = licenceForEmergencyRepository
+                        .existsByUserIdAndObtainLessThanEqualAndRenewalGreaterThanEqual(userId, date, date);
+
+                if (hasLicence && hasEmergencyLicence) {
+                    driverIds.add(firefighter.getId());
+                }
+            }
+            result.put(vehicle.getId(), driverIds);
+        }
+
+        return result;
+    }
+
 }

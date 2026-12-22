@@ -1,7 +1,10 @@
 package com.ignis.API.controller;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,10 +20,12 @@ import com.ignis.API.dto.response.DepartureCardDetailsResponse;
 import com.ignis.API.dto.response.DepartureCardHistoryResponse;
 import com.ignis.API.dto.response.DepartureCardResponse;
 import com.ignis.API.entity.FireStation;
+import com.ignis.API.entity.Firefighter;
 import com.ignis.API.service.DepartureCardService;
 import com.ignis.API.service.FireStationService;
 
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/departure-cards")
@@ -74,6 +79,16 @@ public class DepartureCardController {
 
         return ResponseEntity.ok(response);
 
+    }
+
+    @GetMapping("/eligible-drivers")
+    public ResponseEntity<Map<Long, List<Long>>> getEligibleDrivers(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        return ResponseEntity.ok(departureCardService.getEligibleDrivers(date, fireStation));
     }
 
 }
