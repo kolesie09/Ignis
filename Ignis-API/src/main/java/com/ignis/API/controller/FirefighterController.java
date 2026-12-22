@@ -49,10 +49,11 @@ public class FirefighterController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FirefighterResponse>> getAllFirefighters(Authentication authentication) {
-        String login = authentication.getName();
-        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
-        return ResponseEntity.ok(firefighterService.getFirefighters(login, true, isSuperAdmin));
+    public ResponseEntity<List<FirefighterResponse>> getAllFirefighters(
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        return ResponseEntity.ok(firefighterService.getFirefighters(fireStation, true));
     }
 
     @GetMapping("/{id}")
@@ -69,9 +70,11 @@ public class FirefighterController {
 
     @GetMapping("/pending")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<FirefighterResponse>> getPendingFirefighters(Authentication authentication) {
-        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
-        return ResponseEntity.ok(firefighterService.getFirefighters(authentication.getName(), false, isSuperAdmin));
+    public ResponseEntity<List<FirefighterResponse>> getPendingFirefighters(
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        return ResponseEntity.ok(firefighterService.getFirefighters(fireStation, false));
     }
 
     @PatchMapping("/{id}/approve")

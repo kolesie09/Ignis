@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.ignis.API.dto.response.FirefighterResponse;
+import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.FirefighterStatus;
 import com.ignis.API.entity.Role;
@@ -119,19 +120,10 @@ public class FirefighterService {
         return mapToResponse(firefighter);
     }
 
-    public List<FirefighterResponse> getFirefighters(String login, boolean active, boolean isSuperAdmin) {
+    public List<FirefighterResponse> getFirefighters(FireStation fireStation, boolean active) {
 
-        List<Firefighter> firefighters;
-
-        if (isSuperAdmin) {
-            firefighters = firefighterRepository.findByUserActive(active);
-        } else {
-            Firefighter currentFirefighter = firefighterRepository.findByUserLogin(login)
-                    .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono strażaka dla użytkownika: " + login));
-
-            firefighters = firefighterRepository.findByFireStationIdAndUserActive(
-                    currentFirefighter.getFireStation().getId(), active);
-        }
+        List<Firefighter> firefighters = firefighterRepository.findByFireStationIdAndUserActive(fireStation.getId(),
+                active);
 
         return firefighters.stream()
                 .map(this::mapToResponse)
