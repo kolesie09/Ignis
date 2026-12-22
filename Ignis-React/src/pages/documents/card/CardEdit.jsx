@@ -997,6 +997,32 @@ export default function CardEdit() {
     }
   };
 
+  const [eligibleDrivers, setEligibleDrivers] = useState({});
+
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      if (!date) return;
+      try {
+        const response = await apiFetch(
+          `/api/departure-cards/eligible-drivers?date=${date}`,
+        );
+
+        if (!response.ok) {
+          console.error("Nie udało sie pobrać kierowców");
+          return;
+        }
+
+        const data = await response.json();
+
+        setEligibleDrivers(data);
+      } catch (error) {
+        console.error("Błąd podczas pobierania kierowcow: ", error);
+      }
+    };
+
+    fetchDrivers();
+  }, [date]);
+
   if (loadingCard) {
     return (
       <div className="p-6 text-center text-zinc-600 dark:text-zinc-300">
@@ -1258,6 +1284,9 @@ export default function CardEdit() {
                     onChange={(value) => handleChangeCrew(vehicle.id, value)}
                     places={vehicle.places}
                     exclude={excludeFor(vehicle.id)}
+                    allowedDrivers={(eligibleDrivers[vehicle.id] ?? []).map(
+                      String,
+                    )}
                   />
                 ))
               )}
