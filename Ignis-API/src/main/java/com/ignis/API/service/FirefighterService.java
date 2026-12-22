@@ -86,13 +86,7 @@ public class FirefighterService {
         return "Strażak " + firefighterId;
     }
 
-    // Metoda do pobierania wszystkich strażaków
-    public List<FirefighterResponse> getAllFirefighters() {
-        return firefighterRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
+
 
     // Metoda do pobierania strażaka po ID
     public FirefighterResponse getFirefighterById(String login, Long id, boolean isSuperAdmin) {
