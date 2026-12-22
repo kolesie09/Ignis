@@ -113,7 +113,7 @@ export default function Sidebar({ open, onOpenChange }) {
 
           {/* Dolna sekcja */}
           <ul className="pt-5 mt-5 space-y-2 border-t border-gray-200 dark:border-gray-700">
-            {["Docs", "Components", "Help"].map((label) => (
+            {[].map((label) => (
               <li key={label}>
                 <a
                   href="#"
