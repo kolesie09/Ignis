@@ -170,7 +170,7 @@ public class DepartureCardService {
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
-        TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
+        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStation.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
 
         Card card = new Card(
@@ -496,7 +496,7 @@ public class DepartureCardService {
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
-        TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
+        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
 
         

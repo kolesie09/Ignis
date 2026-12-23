@@ -1,13 +1,17 @@
 package com.ignis.API.controller;
 
+import com.ignis.API.service.FireStationService;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.response.IncidentTypeResponse;
+import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.TypeCard;
 import com.ignis.API.repository.IncidentTypeRepository;
 import com.ignis.API.repository.TypeCardRepository;
@@ -18,18 +22,25 @@ public class IncidentTypeController {
 
     private final IncidentTypeRepository incidentTypeRepository;
     private final TypeCardRepository typeCardRepository;
+    private final FireStationService fireStationService;
 
     public IncidentTypeController(
             IncidentTypeRepository incidentTypeRepository,
-            TypeCardRepository typeCardRepository
+            TypeCardRepository typeCardRepository,
+            FireStationService fireStationService
     ) {
         this.incidentTypeRepository = incidentTypeRepository;
         this.typeCardRepository = typeCardRepository;
+        this.fireStationService = fireStationService;
     }
 
     @GetMapping
-    public ResponseEntity<List<IncidentTypeResponse>> getIncidentTypes() {
-        TypeCard typeCard = typeCardRepository.findByName("Karta wyjazdu")
+    public ResponseEntity<List<IncidentTypeResponse>> getIncidentTypes(
+            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStation.getId())
                 .orElseThrow(() -> new RuntimeException("Nie znaleziono typu karty: Karta wyjazdu"));
 
         List<IncidentTypeResponse> response = incidentTypeRepository
