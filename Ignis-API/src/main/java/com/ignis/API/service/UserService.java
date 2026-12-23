@@ -2,34 +2,26 @@ package com.ignis.API.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.ignis.API.dto.request.RegisterByInvitationRequest;
 import com.ignis.API.dto.response.LoginResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.FirefighterStatus;
 import com.ignis.API.entity.Role;
 import com.ignis.API.entity.User;
-import com.ignis.API.repository.UserRepository;
-import com.ignis.API.security.JwtService;
-
-import org.springframework.transaction.annotation.Transactional;
-
 import com.ignis.API.exception.DuplicateResourceException;
+import com.ignis.API.exception.InvalidCredentialsException;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.FirefighterStatusRepository;
 import com.ignis.API.repository.RoleRepository;
-
-import java.util.HashSet;
-import java.util.stream.Collectors;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
-import com.ignis.API.dto.request.RegisterByInvitationRequest;
-import com.ignis.API.exception.InvalidCredentialsException;
-import com.ignis.API.exception.ResourceNotFoundException;
+import com.ignis.API.repository.UserRepository;
+import com.ignis.API.security.JwtService;
 
 @Service
 public class UserService {
@@ -39,6 +31,7 @@ public class UserService {
     private final JwtService jwtService;
     private final RoleRepository roleRepository;
     private static final String INVALID_CREDENTIALS = "Nieprawidłowe dane logowania!";
+
 
     private final FirefighterRepository firefighterRepository;
     private final FirefighterStatusRepository firefighterStatusRepository;
