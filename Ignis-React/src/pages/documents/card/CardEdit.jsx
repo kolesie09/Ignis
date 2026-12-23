@@ -215,10 +215,13 @@ export default function CardEdit() {
 
   const [pendingStreetId, setPendingStreetId] = useState("");
   const [pendingReasonId, setPendingReasonId] = useState("");
+  const [pendingCategoryId, setPendingCategoryId] = useState("");
 
   const [crews, setCrews] = useState({});
 
   const [cardVehicleIds, setCardVehicleIds] = useState([]);
+  const [typeCards, setTypeCards] = useState([]);
+  const [typeCard, setTypeCard] = useState("");
 
   useEffect(() => {
     const fetchCardToEdit = async () => {
@@ -252,9 +255,10 @@ export default function CardEdit() {
         );
 
         setLocation(data.cityId != null ? String(data.cityId) : "");
-        setCategory(
+        setPendingCategoryId(
           data.incidentTypeId != null ? String(data.incidentTypeId) : "",
         );
+        setTypeCard(data.typeCardId != null ? String(data.typeCardId) : "");
 
         if (data.trip != null) {
           const tripValue = String(data.trip);
@@ -390,6 +394,32 @@ export default function CardEdit() {
   };
 
   useEffect(() => {
+    const fetchTypesCard = async () => {
+      try {
+        const response = await apiFetch(`/api/card-types`);
+
+        if (!response.ok) {
+          console.error("Nie udało sie pobrać typów kart");
+          return;
+        }
+
+        const data = await response.json();
+
+        const typesCardOptions = data.map((type) => ({
+          value: String(type.id),
+          label: type.name,
+        }));
+
+        setTypeCards(typesCardOptions);
+      } catch (error) {
+        console.error("Błąd podczas pobierania typów kart: ", error);
+      }
+    };
+
+    fetchTypesCard();
+  }, []);
+
+  useEffect(() => {
     const fetchFirefighters = async () => {
       try {
         setLoadingFirefighters(true);
@@ -521,10 +551,17 @@ export default function CardEdit() {
 
   useEffect(() => {
     const fetchCategories = async () => {
+      setCategory("");
+      if (!typeCard) {
+        setCategories([]);
+        return;
+      }
       try {
         setLoadingCategories(true);
 
-        const response = await apiFetch("/api/incident-types");
+        const response = await apiFetch(
+          `/api/incident-types?typeCardId=${typeCard}`,
+        );
 
         if (!response.ok) {
           console.error("Nie udało się pobrać kategorii zdarzeń");
@@ -547,7 +584,7 @@ export default function CardEdit() {
     };
 
     fetchCategories();
-  }, []);
+  }, [typeCard]);
 
   useEffect(() => {
     if (!category) {
@@ -587,6 +624,22 @@ export default function CardEdit() {
 
     fetchReasons();
   }, [category]);
+
+  useEffect(() => {
+    if (!pendingCategoryId || categories.length === 0) {
+      return;
+    }
+
+    const categoryExists = categories.some(
+      (option) => option.value === pendingCategoryId,
+    );
+
+    if (categoryExists) {
+      setCategory(pendingCategoryId);
+    }
+
+    setPendingCategoryId("");
+  }, [pendingCategoryId, categories]);
 
   useEffect(() => {
     if (!pendingReasonId || reasons.length === 0) {
@@ -827,7 +880,6 @@ export default function CardEdit() {
 
       setReasons((prev) => [...prev, newOption]);
       setReason(String(newReason.id));
-
       setNewReasonName("");
       setReasonModalError("");
       setReasonModalOpen(false);
@@ -851,7 +903,9 @@ export default function CardEdit() {
     if (!departureNumber.trim()) {
       errors.departureNumber = "Podaj numer wyjazdu.";
     }
-
+    if (!typeCard) {
+      errors.typeCard = "Wybierz typ karty.";
+    }
     if (!date) {
       errors.date = "Wybierz datę zdarzenia.";
     }
@@ -957,7 +1011,7 @@ export default function CardEdit() {
       distance: distance ? Number(distance) : null,
       incidentId: reason ? Number(reason) : null,
       commanderId: 2,
-      typeCardId: 1,
+      typeCardId: typeCard ? Number(typeCard) : null,
       crews: selectedCrews,
     };
 
@@ -1207,7 +1261,17 @@ export default function CardEdit() {
         <Card>
           <CardBody className="p-4">
             <SelectInput
+              value={typeCard}
+              onChange={setTypeCard}
+              options={typeCards}
+              label="Typ karty: "
+              required
+              error={formErrors.typeCard}
+            />
+
+            <SelectInput
               value={category}
+              className="mt-5"
               onChange={setCategory}
               options={categories}
               label="Kategoria: "
