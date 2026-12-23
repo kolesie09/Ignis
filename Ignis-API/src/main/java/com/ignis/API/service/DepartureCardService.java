@@ -123,8 +123,17 @@ public class DepartureCardService {
     public DepartureCardResponse createDepartureCard(DepartureCardRequest request, String login, FireStation fireStation) {
         validateDates(request);
         validateCrews(request);
+
+        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
+                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
+
+        if (!typeCard.getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
+        }
+
         int year = request.getDate().getYear();
-        int departureNumber = cardRepository.findMaxNumberInYear(fireStation.getId(), LocalDate.of(year, 1,1), LocalDate.of(year, 12, 31))+1;
+        int departureNumber = cardRepository.findMaxNumberInYear(fireStation.getId(), typeCard.getId(),
+                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31)) + 1;
         Firefighter createdBy = firefighterRepository.findByUserLogin(login)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Nie znaleziono strażaka dla użytkownika: " + login
@@ -150,7 +159,7 @@ public class DepartureCardService {
         Incident incident = incidentRepository.findById(request.getIncidentId())
                 .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_NOT_FOUND));
 
-        if (!incident.getFireStation().getId().equals(fireStation.getId())) {
+        if (!incident.getFireStation().getId().equals(fireStation.getId()) || !incident.getIncidentType().getTypeCard().getId().equals(typeCard.getId())) {
             throw new ResourceNotFoundException(INCIDENT_NOT_FOUND);
         }
 
@@ -170,13 +179,6 @@ public class DepartureCardService {
 
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
-
-        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
-                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
-
-        if (!typeCard.getFireStation().getId().equals(fireStation.getId())) {
-            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
-        }
 
         Card card = new Card(
                 departureNumber,
@@ -481,10 +483,17 @@ public class DepartureCardService {
 
         Place place = getOrCreatePlace(city, street, createdBy);
 
+        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
+                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
+
+        if (!typeCard.getFireStation().getId().equals(fireStationId)) {
+            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
+        }
+
         Incident incident = incidentRepository.findById(request.getIncidentId())
                 .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_NOT_FOUND));
 
-        if (!incident.getFireStation().getId().equals(fireStationId)) {
+        if (!incident.getFireStation().getId().equals(fireStationId) || !incident.getIncidentType().getTypeCard().getId().equals(typeCard.getId())) {
             throw new ResourceNotFoundException(INCIDENT_NOT_FOUND);
         }
 
@@ -501,12 +510,7 @@ public class DepartureCardService {
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
-        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
-                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
-
-        if (!typeCard.getFireStation().getId().equals(fireStationId)) {
-            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
-        }
+        
 
         Integer departureNumber = request.getDepartureNumber() != null
                 ? request.getDepartureNumber()
@@ -515,6 +519,7 @@ public class DepartureCardService {
         int year = request.getDate().getYear();
         if (cardRepository.existsActiveNumberInYear(
                 fireStationId,
+                typeCard.getId(),
                 departureNumber,
                 LocalDate.of(year, 1, 1),
                 LocalDate.of(year, 12, 31),
@@ -530,8 +535,6 @@ public class DepartureCardService {
 
         parentCard.deactivate();
         cardRepository.save(parentCard);
-
-        
 
         Card newCard = new Card(
                 departureNumber,
