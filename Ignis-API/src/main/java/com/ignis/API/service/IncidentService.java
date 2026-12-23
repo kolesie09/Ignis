@@ -2,10 +2,8 @@ package com.ignis.API.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.ignis.API.dto.request.IncidentRequest;
 import com.ignis.API.dto.response.IncidentResponse;
@@ -25,6 +23,7 @@ public class IncidentService {
     private final IncidentRepository incidentRepository;
     private final IncidentTypeRepository incidentTypeRepository;
     private final FirefighterRepository firefighterRepository;
+    private static final String INCIDENT_TYPE_NOT_FOUND = "Nie znaleziono kategorii zdarzenia.";
 
     public IncidentService(
         IncidentRepository incidentRepository,
@@ -39,7 +38,11 @@ public class IncidentService {
     public List<IncidentResponse> getIncidents(Long incidentTypeId, FireStation fireStation)
     {
         IncidentType incidentType = incidentTypeRepository.findById(incidentTypeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono kategorii zdarzenia."));
+                .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_TYPE_NOT_FOUND));
+
+        if (!incidentType.getTypeCard().getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(INCIDENT_TYPE_NOT_FOUND);
+        }
 
        return incidentRepository
                 .findByIncidentTypeAndFireStation(incidentType, fireStation)
@@ -59,7 +62,11 @@ public class IncidentService {
         String name = request.name().trim();
 
         IncidentType incidentType = incidentTypeRepository.findById(request.incidentTypeId())
-        .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu wyjazdu"));
+                .orElseThrow(() -> new ResourceNotFoundException(INCIDENT_TYPE_NOT_FOUND));
+
+        if (!incidentType.getTypeCard().getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(INCIDENT_TYPE_NOT_FOUND);
+        }
 
         if(incidentRepository.existsByNameAndIncidentTypeAndFireStation(name, incidentType, fireStation))
         {
