@@ -121,6 +121,9 @@ export default function DepartureCard() {
 
   const [eligibleDrivers, setEligibleDrivers] = useState({});
 
+  const [typeCards, setTypeCards] = useState([]);
+  const [typeCard, setTypeCard] = useState("");
+
   useEffect(() => {
     const fetchDrivers = async () => {
       if (!date) return;
@@ -328,10 +331,18 @@ export default function DepartureCard() {
 
   useEffect(() => {
     const fetchCategories = async () => {
+      setCategory("");
+      if (!typeCard) {
+        setCategories([]);
+        return;
+      }
+
       try {
         setLoadingCategories(true);
 
-        const response = await apiFetch("/api/incident-types");
+        const response = await apiFetch(
+          `/api/incident-types?typeCardId=${typeCard}`,
+        );
 
         if (!response.ok) {
           console.error("Nie udało się pobrać kategorii zdarzeń");
@@ -354,6 +365,35 @@ export default function DepartureCard() {
     };
 
     fetchCategories();
+  }, [typeCard]);
+
+  useEffect(() => {
+    const fetchTypesCard = async () => {
+      try {
+        const response = await apiFetch(`/api/card-types`);
+
+        if (!response.ok) {
+          console.error("Nie udało sie pobrać typów kart");
+          return;
+        }
+
+        const data = await response.json();
+
+        const typesCardOptions = data.map((type) => ({
+          value: String(type.id),
+          label: type.name,
+        }));
+
+        setTypeCards(typesCardOptions);
+        if (typesCardOptions.length > 0) {
+          setTypeCard(typesCardOptions[0].value);
+        }
+      } catch (error) {
+        console.error("Błąd podczas pobierania typów kart: ", error);
+      }
+    };
+
+    fetchTypesCard();
   }, []);
 
   useEffect(() => {
@@ -639,6 +679,10 @@ export default function DepartureCard() {
   const validateDepartureCard = () => {
     const errors = {};
 
+    if (!typeCard) {
+      errors.typeCard = "Wybierz typ karty.";
+    }
+
     if (!date) {
       errors.date = "Wybierz datę zdarzenia.";
     }
@@ -744,6 +788,7 @@ export default function DepartureCard() {
       distance: distance ? Number(distance) : null,
       incidentId: reason ? Number(reason) : null,
       crews: selectedCrews,
+      typeCardId: typeCard ? Number(typeCard) : null,
     };
 
     try {
@@ -930,7 +975,17 @@ export default function DepartureCard() {
         <Card>
           <CardBody className="p-4">
             <SelectInput
+              value={typeCard}
+              onChange={setTypeCard}
+              options={typeCards}
+              label="Typ karty: "
+              required
+              error={formErrors.typeCard}
+            />
+
+            <SelectInput
               value={category}
+              className="mt-5"
               onChange={setCategory}
               options={categories}
               label="Kategoria: "

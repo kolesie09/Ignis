@@ -53,7 +53,7 @@ export default function CrewCar({
         return true;
       }
 
-      if (alsoAllow === null && optionValue === alsoAllow) {
+      if (alsoAllow && optionValue === alsoAllow) {
         return true;
       }
 
@@ -186,7 +186,7 @@ export default function CrewCar({
         <SelectInput
           value={driver}
           onChange={setDriver}
-          options={filteredOptionsFor(driver, commander)}
+          options={driverOptions}
           label="Kierowca: "
           placeholder="— wybierz kierowcę —"
           required
