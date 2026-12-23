@@ -344,6 +344,7 @@ public class DepartureCardService {
 
             String typeCardName = card.getTypeCard().getName();
 
+
             return new DepartureCardHistoryResponse(
                     card.getId(),
                     card.getDepartureNumber(),
@@ -382,6 +383,8 @@ public class DepartureCardService {
                 + card.getCommander().getUser().getLastName();
 
         String typeCardName = card.getTypeCard().getName();
+
+        Long typeCardId = card.getTypeCard().getId();
 
         String createdByName = card.getCreatedBy().getUser().getName()
                 + " "
@@ -428,6 +431,7 @@ public class DepartureCardService {
                 incident.getId(),
                 incident.getName(),
                 typeCardName,
+                typeCardId,
                 commanderName,
                 createdByName,
                 vehicleCrews,

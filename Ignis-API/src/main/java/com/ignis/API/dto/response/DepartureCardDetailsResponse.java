@@ -15,7 +15,6 @@ public class DepartureCardDetailsResponse {
     private LocalDate returnDate;
     private LocalTime hourDeparture;
     private LocalTime hourReturn;
-
     private Long cityId;
     private String cityName;
     private Long streetId;
@@ -25,6 +24,7 @@ public class DepartureCardDetailsResponse {
     private Long incidentId;
     private String incidentName;
     private String typeCardName;
+    private Long typeCardId;
     private String commanderName;
     private String createdByName;
     private Integer trip;
@@ -47,6 +47,7 @@ public class DepartureCardDetailsResponse {
             Long incidentId,
             String incidentName,
             String typeCardName,
+            Long typeCardId,
             String commanderName,
             String createdByName,
             List<VehicleCrewResponse> vehicles,
@@ -67,6 +68,7 @@ public class DepartureCardDetailsResponse {
         this.incidentId = incidentId;
         this.incidentName = incidentName;
         this.typeCardName = typeCardName;
+        this.typeCardId = typeCardId;
         this.commanderName = commanderName;
         this.createdByName = createdByName;
         this.vehicles = vehicles;
