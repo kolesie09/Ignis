@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.response.IncidentTypeResponse;
@@ -24,6 +25,7 @@ public class IncidentTypeController {
     private final IncidentTypeRepository incidentTypeRepository;
     private final TypeCardRepository typeCardRepository;
     private final FireStationService fireStationService;
+    private static final String TYPE_CARD_NOT_FOUND = "Nie znaleziono typu karty.";
 
     public IncidentTypeController(
             IncidentTypeRepository incidentTypeRepository,
@@ -37,12 +39,18 @@ public class IncidentTypeController {
 
     @GetMapping
     public ResponseEntity<List<IncidentTypeResponse>> getIncidentTypes(
-            @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            @RequestParam Long typeCardId,
+                    @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
             Authentication authentication) {
 
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
-        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStation.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu"));
+        TypeCard typeCard = typeCardRepository.findById(typeCardId)
+                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
+
+        if(!typeCard.getFireStation().getId().equals(fireStation.getId()))
+        {
+            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
+        }
 
         List<IncidentTypeResponse> response = incidentTypeRepository
                 .findByTypeCard(typeCard)
