@@ -79,6 +79,7 @@ public class DepartureCardService {
     private static final String INCIDENT_NOT_FOUND = "Nie znaleziono powodu wyjazdu.";
     private static final String VEHICLE_NOT_FOUND = "Nie znaleziono pojazdu.";
     private static final String FIREFIGHTER_NOT_FOUND = "Nie znaleziono strażaka.";
+    private static final String TYPE_CARD_NOT_FOUND = "Nie znaleziono typu karty.";
 
 
     public DepartureCardService(
@@ -170,8 +171,12 @@ public class DepartureCardService {
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
-        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStation.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
+        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
+                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
+
+        if (!typeCard.getFireStation().getId().equals(fireStation.getId())) {
+            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
+        }
 
         Card card = new Card(
                 departureNumber,
@@ -496,10 +501,12 @@ public class DepartureCardService {
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
 
-        TypeCard typeCard = typeCardRepository.findByNameAndFireStationId("Karta wyjazdu", fireStationId)
-                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono typu karty: Karta wyjazdu."));
+        TypeCard typeCard = typeCardRepository.findById(request.getTypeCardId())
+                .orElseThrow(() -> new ResourceNotFoundException(TYPE_CARD_NOT_FOUND));
 
-        
+        if (!typeCard.getFireStation().getId().equals(fireStationId)) {
+            throw new ResourceNotFoundException(TYPE_CARD_NOT_FOUND);
+        }
 
         Integer departureNumber = request.getDepartureNumber() != null
                 ? request.getDepartureNumber()

@@ -48,6 +48,8 @@ public class DepartureCardRequest {
     @Valid
     private List<VehicleCrewRequest> crews;
 
+    @NotNull(message = "Wybierz typ karty.")
+    private Long typeCardId;
 
    
 }
