@@ -93,7 +93,7 @@ public class LicenceService {
     @Transactional
     public void updateDrivingLicences(Long firefighterId, List<Long> typeIds, FireStation fireStation, String login, boolean isSuperAdmin)
     {
-         List<Long> uniqueTypeIds = typeIds.stream().distinct().toList();
+        List<Long> uniqueTypeIds = typeIds.stream().distinct().toList();
         Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
         User user = firefighter.getUser();     // czyje prawa jazdy
 
