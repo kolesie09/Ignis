@@ -19,16 +19,20 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ignis.API.dto.request.ApproveFirefighterRequest;
 import com.ignis.API.dto.request.DrivingLicencesRequest;
 import com.ignis.API.dto.request.LicenceForEmergencyRequest;
+import com.ignis.API.dto.request.TrainingRequest;
 import com.ignis.API.dto.response.DrivingLicenceResponse;
 import com.ignis.API.dto.response.FirefighterResponse;
 import com.ignis.API.dto.response.LicenceForEmergencyResponse;
+import com.ignis.API.dto.response.TrainingResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.security.SecurityUtils;
 import com.ignis.API.service.FireStationService;
 import com.ignis.API.service.FirefighterService;
 import com.ignis.API.service.LicenceService;
+import com.ignis.API.service.TrainingService;
 
 import jakarta.validation.Valid;
+
 
 
 
@@ -40,12 +44,14 @@ public class FirefighterController {
     private final FirefighterService firefighterService;
     private final FireStationService fireStationService;
     private final LicenceService licenceService;
+    private final TrainingService trainingService;
     
 
-    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService) {
+    public FirefighterController(FirefighterService firefighterService, FireStationService fireStationService, LicenceService licenceService, TrainingService trainingService) {
         this.firefighterService = firefighterService;
         this.fireStationService = fireStationService;
         this.licenceService = licenceService;
+        this.trainingService = trainingService;
     }
 
     @GetMapping
@@ -170,5 +176,27 @@ public class FirefighterController {
         return ResponseEntity.noContent().build();
     }
     
+    @GetMapping("/{id}/trainings")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<TrainingResponse>> getTrainings(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        List<TrainingResponse> trainings = trainingService.getTrainings(id, fireStation, isSuperAdmin);
+        
+        
+        return  ResponseEntity.ok(trainings);
+    }
+
+    @PostMapping("/{id}/trainings")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> postTraining(@PathVariable Long id, @Valid @RequestBody TrainingRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        trainingService.addTraining(id, request, fireStation, authentication.getName(), isSuperAdmin);
+        
+        return ResponseEntity.noContent().build();
+    }
     
 }
