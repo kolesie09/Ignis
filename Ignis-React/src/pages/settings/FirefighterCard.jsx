@@ -20,6 +20,7 @@ function FirefighterCard() {
 
   const [drivingLicences, setDrivingLicences] = useState([]);
   const [licencesForEmergency, setLicencesForEmergency] = useState([]);
+  const [trainings, setTrainings] = useState([]);
 
   const [isLicencesModalOpen, setIsLicencesModalOpen] = useState(false);
   const [licenceTypes, setLicenceTypes] = useState([]);
@@ -70,6 +71,23 @@ function FirefighterCard() {
       }
     };
 
+    const fetchTrainings = async () => {
+      try {
+        const response = await apiFetch(`/api/firefighters/${id}/trainings`);
+        if (!response.ok) {
+          setError("Nie udało się pobrać danych strażaka");
+          return;
+        }
+
+        const data = await response.json();
+        setTrainings(data);
+      } catch (error) {
+        console.error("Błąd pobierania szkoleń strażaka:", error);
+        setError("Wystąpił błąd podczas pobierania danych");
+      }
+    };
+
+    fetchTrainings();
     fetchDrivinglicence();
     fetchLicencesForEmergency();
   }, [id]);
@@ -263,70 +281,108 @@ function FirefighterCard() {
         <ArrowLeft size={18} />
         Wróć do listy strażaków
       </Link>
+
       <div className="p-6 text-gray-100">
         <h1 className="text-2xl font-bold">
           {firefighter.name} {firefighter.lastname}
         </h1>
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="w-full max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+            <dl className="grid grid-cols-[150px_1fr] gap-y-3">
+              <dt className="text-gray-400">Login</dt>
+              <dd>{firefighter.login}</dd>
 
-        <div className="mt-4 max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
-          <dl className="grid grid-cols-[150px_1fr] gap-y-3">
-            <dt className="text-gray-400">Login</dt>
-            <dd>{firefighter.login}</dd>
+              <dt className="text-gray-400">Nick</dt>
+              <dd>{firefighter.nick}</dd>
 
-            <dt className="text-gray-400">Nick</dt>
-            <dd>{firefighter.nick}</dd>
+              <dt className="text-gray-400">E-mail</dt>
+              <dd>{firefighter.email}</dd>
 
-            <dt className="text-gray-400">E-mail</dt>
-            <dd>{firefighter.email}</dd>
+              <dt className="text-gray-400">Status</dt>
+              <dd>{firefighter.status}</dd>
 
-            <dt className="text-gray-400">Status</dt>
-            <dd>{firefighter.status}</dd>
+              <dt className="text-gray-400">Jednostka</dt>
+              <dd>{firefighter.fireStation}</dd>
 
-            <dt className="text-gray-400">Jednostka</dt>
-            <dd>{firefighter.fireStation}</dd>
+              <dt className="text-gray-400">Role</dt>
+              <dd>
+                {firefighter.roles.join(" , ")}
+                {isSuperAdmin && (
+                  <Button
+                    className="ml-2 align-middle"
+                    onClick={changeIsRoleModalOpen}
+                  >
+                    <Pencil
+                      size={18}
+                      className="text-gray-400 hover:text-white "
+                    />
+                  </Button>
+                )}
+              </dd>
 
-            <dt className="text-gray-400">Role</dt>
-            <dd>
-              {firefighter.roles.join(" , ")}
-              {isSuperAdmin && (
+              <dt className="text-gray-400">Prawo jazdy</dt>
+              <dd>
+                {drivingLicences.length > 0
+                  ? drivingLicences
+                      .map((licenced) => licenced.typeName)
+                      .join(", ")
+                  : "brak"}
                 <Button
+                  onClick={openLicencesModal}
                   className="ml-2 align-middle"
-                  onClick={changeIsRoleModalOpen}
                 >
                   <Pencil
                     size={18}
                     className="text-gray-400 hover:text-white "
                   />
                 </Button>
-              )}
-            </dd>
-
-            <dt className="text-gray-400">Prawo jazdy</dt>
-            <dd>
-              {drivingLicences.length > 0
-                ? drivingLicences
-                    .map((licenced) => licenced.typeName)
-                    .join(", ")
-                : "brak"}
-              <Button onClick={openLicencesModal} className="ml-2 align-middle">
-                <Pencil size={18} className="text-gray-400 hover:text-white " />
-              </Button>
-            </dd>
-            <dt className="text-gray-400">
-              Wkładka na pojazdy uprzywilejowane
-            </dt>
-            <dd>
-              {currentLicence
-                ? `${currentLicence.licenceNumber}, ważna do ${currentLicence.renewal}`
-                : "brak"}
-              <Button
-                onClick={openEmergencyModal}
-                className="ml-2 align-middle"
-              >
-                <Pencil size={18} className="text-gray-400 hover:text-white " />
-              </Button>
-            </dd>
-          </dl>
+              </dd>
+              <dt className="text-gray-400">
+                Wkładka na pojazdy uprzywilejowane
+              </dt>
+              <dd>
+                {currentLicence
+                  ? `${currentLicence.licenceNumber}, ważna do ${currentLicence.renewal}`
+                  : "brak"}
+                <Button
+                  onClick={openEmergencyModal}
+                  className="ml-2 align-middle"
+                >
+                  <Pencil
+                    size={18}
+                    className="text-gray-400 hover:text-white "
+                  />
+                </Button>
+              </dd>
+            </dl>
+          </div>
+          <div className="flex-1 rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+            <h2 className="mb-4 text-lg font-bold text-center">Szkolenia</h2>
+            {trainings.length === 0 ? (
+              <p className="text-center text-gray-400">Brak szkoleń</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-400">
+                    <th>Nazwa</th>
+                    <th>Ukończono</th>
+                    <th>Ważne do</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trainings.map((t) => (
+                    <tr key={t.id} className="border-t border-gray-700">
+                      <td className="py-2">{t.trainingName}</td>
+                      <td className="py-2">{t.dateTraining}</td>
+                      <td className="py-2">
+                        {t.dateNextTraining ?? "bezterminowo"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
         {isRoleModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/60">

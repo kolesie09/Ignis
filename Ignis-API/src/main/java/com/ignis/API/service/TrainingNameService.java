@@ -9,7 +9,6 @@ import com.ignis.API.dto.request.TrainingNameRequest;
 import com.ignis.API.dto.response.DictionaryResponse;
 import com.ignis.API.entity.TrainingName;
 import com.ignis.API.exception.DuplicateResourceException;
-import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.TrainingNameRepository;
 
 @Service
