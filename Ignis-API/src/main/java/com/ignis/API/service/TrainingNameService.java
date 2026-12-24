@@ -18,7 +18,7 @@ public class TrainingNameService {
     
     private final TrainingNameRepository trainingNameRepository;
 
-    public TrainingNameService(TrainingNameRepository trainingNameRepository, FirefighterRepository firefighterRepository){
+    public TrainingNameService(TrainingNameRepository trainingNameRepository){
         this.trainingNameRepository = trainingNameRepository;
        
     }
