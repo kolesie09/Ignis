@@ -28,6 +28,9 @@ public class TrainingService {
     private final TrainingNameRepository trainingNameRepository;
     private final UserRepository userRepository;
 
+    private static final String TRAINING_NOT_FOUND = "Nie znaleziono szkolenia.";
+    private static final String TRAINING_NAME_NOT_FOUND = "Nie znaleziono rodzaju szkolenia.";
+
     public TrainingService(FirefighterRepository firefighterRepository, TrainingRepository trainingRepository, TrainingNameRepository trainingNameRepository, UserRepository userRepository){
         this.firefighterRepository = firefighterRepository;
         this.trainingRepository = trainingRepository;
@@ -69,17 +72,31 @@ public class TrainingService {
     public void addTraining(Long firefighterId, TrainingRequest request, FireStation fireStation, String login, boolean isSuperAdmin){
         Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
 
-        User admin = userRepository.findByLogin(login)
+        User createBy = userRepository.findByLogin(login)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika"));
 
         TrainingName trainingName = trainingNameRepository.findById(request.trainingNameId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Nie znaleziono szkolenia"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,TRAINING_NAME_NOT_FOUND));
 
         if(request.dateNextTraining() != null && !request.dateNextTraining().isAfter(request.dateTraining())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data ważności musi być później niż data ukończenia szkolenia");
         }
 
-        trainingRepository.save(new Training(firefighter.getUser(), trainingName, request.dateTraining(), request.dateNextTraining(), admin));
+        trainingRepository.save(new Training(firefighter.getUser(), trainingName, request.dateTraining(), request.dateNextTraining(), createBy));
     }
+
+    @Transactional
+    public void deleteTraining(Long firefighterId, Long trainingId, FireStation fireStation, boolean isSuperAdmin){
+        Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
+
+        Training training = trainingRepository.findById(trainingId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, TRAINING_NOT_FOUND));
+
+        if(!firefighter.getUser().getId().equals(training.getUser().getId())){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, TRAINING_NOT_FOUND);
+        }
+
+        trainingRepository.delete(training);
+    } 
     
 }

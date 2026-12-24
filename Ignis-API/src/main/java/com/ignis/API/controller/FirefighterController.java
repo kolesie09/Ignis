@@ -198,5 +198,15 @@ public class FirefighterController {
         
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}/trainings/{trainingId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteTraining(@PathVariable Long id, @PathVariable Long trainingId, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication){
+        boolean isSuperAdmin = SecurityUtils.isSuperAdmin(authentication);
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+
+        trainingService.deleteTraining(id, trainingId, fireStation, isSuperAdmin);
+        return ResponseEntity.noContent().build();
+    }
     
 }
