@@ -195,34 +195,6 @@ function FirefighterCard() {
       setEmergencyError("Wystąpił błąd połączenia");
     }
   };
-
-  const handleDeleteLicenceForEmergency = async (licenceId) => {
-    if (!window.confirm("Usunąć tę wkładkę?")) return;
-    setEmergencyError("");
-
-    try {
-      const response = await apiFetch(
-        `/api/firefighters/${id}/licences-for-emergency/${licenceId}`,
-        {
-          method: "DELETE",
-        },
-      );
-
-      if (!response.ok) {
-        setEmergencyError(await response.text());
-        return;
-      }
-
-      const listResponse = await apiFetch(
-        `/api/firefighters/${id}/licences-for-emergency`,
-      );
-      setLicencesForEmergency(await listResponse.json());
-    } catch (error) {
-      console.error("Błąd podczas usuwania licencji:", error);
-      setEmergencyError("Wystąpił błąd połączenia");
-    }
-  };
-
   const handleAddTraining = async () => {
     setTrainingError("");
     if (!newTrainingNameId || !newDateTraining) {
@@ -256,6 +228,55 @@ function FirefighterCard() {
     } catch (error) {
       console.error("Błąd podczas dodawania szkoleń: ", error);
       setTrainingError("Wystąpił błąd połączenia");
+    }
+  };
+
+  const handleDeleteLicenceForEmergency = async (licenceId) => {
+    if (!window.confirm("Usunąć tę wkładkę?")) return;
+    setEmergencyError("");
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency/${licenceId}`,
+        {
+          method: "DELETE",
+        },
+      );
+
+      if (!response.ok) {
+        setEmergencyError(await response.text());
+        return;
+      }
+
+      const listResponse = await apiFetch(
+        `/api/firefighters/${id}/licences-for-emergency`,
+      );
+      setLicencesForEmergency(await listResponse.json());
+    } catch (error) {
+      console.error("Błąd podczas usuwania licencji:", error);
+      setEmergencyError("Wystąpił błąd połączenia");
+    }
+  };
+
+  const handleDeleteTraining = async (trainingId) => {
+    if (!window.confirm("Usunąć to szkolenie?")) return;
+
+    try {
+      const response = await apiFetch(
+        `/api/firefighters/${id}/trainings/${trainingId}`,
+        { method: "DELETE" },
+      );
+
+      if (!response.ok) {
+        alert((await response.text()) || "Nie udało się usunąć szkolenia.");
+        return;
+      }
+
+      const listResponse = await apiFetch(`/api/firefighters/${id}/trainings`);
+      setTrainings(await listResponse.json());
+    } catch (error) {
+      console.error("Błąd podczas usuwania szkolenia: ", error);
+      alert("Wystąpił błąd połączenia");
     }
   };
 
@@ -351,7 +372,7 @@ function FirefighterCard() {
           {firefighter.name} {firefighter.lastname}
         </h1>
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
-          <div className="w-full max-w-xl rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+          <div className="w-full max-w-md rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
             <dl className="grid grid-cols-[150px_1fr] gap-y-3">
               <dt className="text-gray-400">Login</dt>
               <dd>{firefighter.login}</dd>
@@ -433,18 +454,29 @@ function FirefighterCard() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-gray-400">
-                    <th>Nazwa</th>
-                    <th>Ukończono</th>
-                    <th>Ważne do</th>
+                    <th className="pr-4">Nazwa</th>
+                    <th className="pr-4">Ukończono</th>
+                    <th className="pr-4">Ważne do</th>
+                    <th className="pr-4"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {trainings.map((t) => (
                     <tr key={t.id} className="border-t border-gray-700">
-                      <td className="py-2">{t.trainingName}</td>
-                      <td className="py-2">{t.dateTraining}</td>
-                      <td className="py-2">
+                      <td className="py-2 pr-4">{t.trainingName}</td>
+                      <td className="py-2 pr-4 whitespace-nowrap">
+                        {t.dateTraining}
+                      </td>
+                      <td className="py-2 pr-4 whitespace-nowrap">
                         {t.dateNextTraining ?? "bezterminowo"}
+                      </td>
+                      <td className="py-2 pr-4 text-right">
+                        <Button onClick={() => handleDeleteTraining(t.id)}>
+                          <Trash2
+                            size={16}
+                            className="text-gray-400 hover:text-red-500"
+                          />
+                        </Button>
                       </td>
                     </tr>
                   ))}
