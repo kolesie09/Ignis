@@ -5,6 +5,7 @@ import { Button } from "../../components/Button.jsx";
 
 export default function CrewCar({
   allowedDrivers = null,
+  qualifiedCommanders = null,
   title = "499z01",
   teams = [],
   value,
@@ -170,6 +171,9 @@ export default function CrewCar({
       allowedDrivers === null || allowedDrivers.includes(valueOf(option)),
   );
 
+  const driverCanCommander =
+    qualifiedCommanders === null || qualifiedCommanders.includes(driver);
+
   return (
     <Card className={className}>
       <CardBody className="p-4">
@@ -197,7 +201,10 @@ export default function CrewCar({
           className="mt-5"
           value={commander}
           onChange={setCommander}
-          options={filteredOptionsFor(commander, driver)}
+          options={filteredOptionsFor(
+            commander,
+            driverCanCommander ? driver : undefined,
+          )}
           label="Dowódca: "
           placeholder="— wybierz dowódcę —"
           required
