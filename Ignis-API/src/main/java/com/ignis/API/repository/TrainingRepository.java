@@ -12,4 +12,6 @@ public interface TrainingRepository extends JpaRepository<Training, Long>{
     List<Training> findAllByUserIdOrderByDateTrainingDesc(Long userId);
     
     boolean existsByUserIdAndTrainingNameIdIn(Long userId, Collection<Long> trainingNameIds);
+
+    boolean existsByUserIdAndTrainingNameIdAndDateNextTrainingIsNull(Long userId, Long trainingNameId);
 }

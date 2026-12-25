@@ -14,6 +14,7 @@ import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.Training;
 import com.ignis.API.entity.TrainingName;
 import com.ignis.API.entity.User;
+import com.ignis.API.exception.DuplicateResourceException;
 import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.TrainingNameRepository;
@@ -77,6 +78,10 @@ public class TrainingService {
 
         TrainingName trainingName = trainingNameRepository.findById(request.trainingNameId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,TRAINING_NAME_NOT_FOUND));
+
+        if(trainingRepository.existsByUserIdAndTrainingNameIdAndDateNextTrainingIsNull(firefighter.getUser().getId(), trainingName.getId())){
+            throw new DuplicateResourceException("To szkolenie jest już wpisane i nie wygasa.");
+        }
 
         if(request.dateNextTraining() != null && !request.dateNextTraining().isAfter(request.dateTraining())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data ważności musi być później niż data ukończenia szkolenia");
