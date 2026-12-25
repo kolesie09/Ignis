@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/api";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "@headlessui/react";
-import { Pencil, Trash2, ArrowLeft } from "lucide-react";
+import { Pencil, Trash2, ArrowLeft, Plus } from "lucide-react";
 
 function FirefighterCard() {
   const { id } = useParams();
@@ -33,6 +33,13 @@ function FirefighterCard() {
   const [newLicenceNumber, setNewLicenceNumber] = useState("");
   const [newObtain, setNewObtain] = useState("");
   const [newRenewal, setNewRenewal] = useState("");
+
+  const [isTrainingModalOpen, setIsTrainingModalOpen] = useState(false);
+  const [trainingNames, setTrainingNames] = useState([]);
+  const [newTrainingNameId, setNewTrainingNameId] = useState("");
+  const [newDateTraining, setNewDateTraining] = useState("");
+  const [newDateNextTraining, setNewDateNextTraining] = useState("");
+  const [trainingError, setTrainingError] = useState("");
 
   useEffect(() => {
     const fetchDrivinglicence = async () => {
@@ -216,6 +223,42 @@ function FirefighterCard() {
     }
   };
 
+  const handleAddTraining = async () => {
+    setTrainingError("");
+    if (!newTrainingNameId || !newDateTraining) {
+      setTrainingError("Wybierz szkolenie i datę ukończenia.");
+      return;
+    }
+
+    try {
+      const response = await apiFetch(`/api/firefighters/${id}/trainings`, {
+        method: "POST",
+        body: JSON.stringify({
+          trainingNameId: Number(newTrainingNameId),
+          dateTraining: newDateTraining,
+          dateNextTraining: newDateNextTraining || null,
+        }),
+      });
+
+      if (!response.ok) {
+        setTrainingError(
+          (await response.text()) || "Nie udało się dodać szkolenia.",
+        );
+        return;
+      }
+      const listResponse = await apiFetch(`/api/firefighters/${id}/trainings`);
+      setTrainings(await listResponse.json());
+
+      setNewTrainingNameId("");
+      setNewDateTraining("");
+      setNewDateNextTraining("");
+      setIsTrainingModalOpen(false);
+    } catch (error) {
+      console.error("Błąd podczas dodawania szkoleń: ", error);
+      setTrainingError("Wystąpił błąd połączenia");
+    }
+  };
+
   useEffect(() => {
     const fetchFirefighter = async () => {
       try {
@@ -252,6 +295,27 @@ function FirefighterCard() {
     } catch (error) {
       console.error("Błąd pobierania typów praw jazdy:", error);
       setLicenceError("Wystąpił błąd podczas pobierania danych");
+    }
+  };
+
+  const openTrainingModal = async () => {
+    setTrainingError("");
+    setIsTrainingModalOpen(true);
+    setNewTrainingNameId("");
+    setNewDateTraining("");
+    setNewDateNextTraining("");
+    try {
+      const response = await apiFetch("/api/training-names");
+      if (!response.ok) {
+        setTrainingError("Nie udało się pobrać nazw szkoleń");
+        return;
+      }
+
+      const data = await response.json();
+      setTrainingNames(data);
+    } catch (error) {
+      console.error("Błąd podczas pobierania nazw szkoleń: ", error);
+      setTrainingError("Wystąpił błąd podczas pobierania danych");
     }
   };
 
@@ -357,7 +421,12 @@ function FirefighterCard() {
             </dl>
           </div>
           <div className="flex-1 rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
-            <h2 className="mb-4 text-lg font-bold text-center">Szkolenia</h2>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold">Szkolenia</h2>
+              <Button onClick={openTrainingModal}>
+                <Plus size={18} className="text-gray-400 hover:text-white" />
+              </Button>
+            </div>
             {trainings.length === 0 ? (
               <p className="text-center text-gray-400">Brak szkoleń</p>
             ) : (
@@ -530,6 +599,57 @@ function FirefighterCard() {
                 </button>
                 <button
                   onClick={() => setIsEmergencyModalOpen(false)}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Zamknij
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {isTrainingModalOpen && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/60">
+            <div className="w-full max-w-md rounded-lg bg-gray-800 p-6 shadow-lg">
+              <h2 className="text-xl font-bold">Dodaj szkolenie</h2>
+              {trainingError && (
+                <p className="mt-2 text-red-400">{trainingError}</p>
+              )}
+              <select
+                value={newTrainingNameId}
+                onChange={(e) => setNewTrainingNameId(e.target.value)}
+                className="mt-4 w-full rounded-lg border bg-gray-800"
+              >
+                <option value="">— wybierz szkolenie —</option>
+                {trainingNames.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.name}
+                  </option>
+                ))}
+              </select>
+
+              <p>Data ukończenia</p>
+              <input
+                className="border rounded-lg w-full"
+                value={newDateTraining}
+                type="date"
+                onChange={(e) => setNewDateTraining(e.target.value)}
+              />
+              <p>Data ważności do</p>
+              <input
+                className="border rounded-lg w-full"
+                value={newDateNextTraining}
+                type="date"
+                onChange={(e) => setNewDateNextTraining(e.target.value)}
+              />
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  onClick={handleAddTraining}
+                  className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
+                >
+                  Dodaj
+                </button>
+                <button
+                  onClick={() => setIsTrainingModalOpen(false)}
                   className="rounded bg-gray-600 px-4 py-2 hover:bg-gray-500"
                 >
                   Zamknij
