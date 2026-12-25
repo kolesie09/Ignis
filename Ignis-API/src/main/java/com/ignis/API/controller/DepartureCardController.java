@@ -90,4 +90,13 @@ public class DepartureCardController {
         return ResponseEntity.ok(departureCardService.getEligibleDrivers(date, fireStation));
     }
 
+    @GetMapping("/qualified-commanders")
+    public ResponseEntity<List<Long>> getQualifiedCommanders(@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
+            Authentication authentication) {
+                FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+            
+        return ResponseEntity.ok(departureCardService.getQualifiedCommanders(fireStation));
+    }
+    
+
 }

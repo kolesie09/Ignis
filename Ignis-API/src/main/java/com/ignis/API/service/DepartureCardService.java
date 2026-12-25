@@ -678,4 +678,8 @@ public class DepartureCardService {
         return result;
     }
 
+    public List<Long> getQualifiedCommanders(FireStation fireStation){
+        return trainingRepository.findFirefighterIdsWithTraining(fireStation.getId(), COMMANDER_TRAINING_IDS);
+    }
+
 }
