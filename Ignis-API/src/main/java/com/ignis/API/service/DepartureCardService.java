@@ -41,23 +41,25 @@ import com.ignis.API.entity.VehicleToCard;
 import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.CardRepository;
 import com.ignis.API.repository.CityRepository;
+import com.ignis.API.repository.DrivingLicenceRepository;
 import com.ignis.API.repository.EmailSendRepository;
 import com.ignis.API.repository.EmailStatusRepository;
 import com.ignis.API.repository.FirefighterActionRoleRepository;
 import com.ignis.API.repository.FirefighterRepository;
 import com.ignis.API.repository.GarageRepository;
 import com.ignis.API.repository.IncidentRepository;
+import com.ignis.API.repository.LicenceForEmergencyRepository;
 import com.ignis.API.repository.PlaceRepository;
 import com.ignis.API.repository.StreetRepository;
+import com.ignis.API.repository.TrainingRepository;
 import com.ignis.API.repository.TypeCardRepository;
 import com.ignis.API.repository.TypeFunctionRepository;
 import com.ignis.API.repository.VehicleToCardRepository;
-import com.ignis.API.repository.DrivingLicenceRepository;
-import com.ignis.API.repository.LicenceForEmergencyRepository;
 
 @Service
 public class DepartureCardService {
 
+    
     private final CardRepository cardRepository;
     private final PlaceRepository placeRepository;
     private final EmailSendRepository emailSendRepository;
@@ -73,6 +75,7 @@ public class DepartureCardService {
     private final TypeCardRepository typeCardRepository;
     private final LicenceForEmergencyRepository licenceForEmergencyRepository;
     private final DrivingLicenceRepository drivingLicenceRepository;
+    private final TrainingRepository trainingRepository;
 
     private static final String CITY_NOT_FOUND = "Nie znaleziono miejscowości.";
     private static final String STREET_NOT_FOUND = "Nie znaleziono ulicy.";
@@ -80,6 +83,7 @@ public class DepartureCardService {
     private static final String VEHICLE_NOT_FOUND = "Nie znaleziono pojazdu.";
     private static final String FIREFIGHTER_NOT_FOUND = "Nie znaleziono strażaka.";
     private static final String TYPE_CARD_NOT_FOUND = "Nie znaleziono typu karty.";
+    private static final List<Long> COMMANDER_TRAINING_IDS = List.of(2L,3L);
 
 
     public DepartureCardService(
@@ -97,7 +101,8 @@ public class DepartureCardService {
             FirefighterActionRoleRepository firefighterActionRoleRepository,
             TypeCardRepository typeCardRepository,
             DrivingLicenceRepository drivingLicenceRepository,
-            LicenceForEmergencyRepository licenceForEmergencyRepository
+            LicenceForEmergencyRepository licenceForEmergencyRepository, 
+            TrainingRepository trainingRepository
 
     ) {
         this.cardRepository = cardRepository;
@@ -115,6 +120,7 @@ public class DepartureCardService {
         this.typeCardRepository = typeCardRepository;
         this.drivingLicenceRepository = drivingLicenceRepository;
         this.licenceForEmergencyRepository = licenceForEmergencyRepository;
+        this.trainingRepository = trainingRepository;
 
     }
 
@@ -245,6 +251,17 @@ public class DepartureCardService {
             if (crew.getCommanderId() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pojazd " + garage.getCarOperationalNumber()
                         + " nie posiada dowódcy. Jeśli dowodzi kierowca, wybierz go także jako dowódcę.");
+            }
+
+            if(crew.getDriverId().equals(crew.getCommanderId())){
+                Firefighter firefighter = firefighterRepository.findById(crew.getDriverId())
+                .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
+                if (!firefighter.getFireStation().getId().equals(card.getFireStation().getId())) {
+                    throw new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND);
+                }
+                if(!trainingRepository.existsByUserIdAndTrainingNameIdIn(firefighter.getUser().getId(), COMMANDER_TRAINING_IDS)){
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kierowca pojazdu " + garage.getCarOperationalNumber() + " nie ma kursu dowódcy i nie może dowodzić pojazdem.");
+                }
             }
 
             people.add(crew.getDriverId());
