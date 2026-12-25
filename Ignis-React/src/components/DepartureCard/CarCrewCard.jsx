@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardBody, CardHeader } from "../Card";
 import SelectInput from "../../components/SelectInput";
 import { Button } from "../../components/Button.jsx";
+import { countFirefighters } from "./crewSlots.js";
 
 export default function CrewCar({
   allowedDrivers = null,
@@ -17,18 +18,17 @@ export default function CrewCar({
   driverError,
   commanderError,
 }) {
-  const firefightersCount = Math.max(Number(places) - 2, 0);
-
   const [driver, setDriver] = useState(value?.driver ?? "");
   const [commander, setCommander] = useState(value?.commander ?? "");
   const [firefighters, setFirefighters] = useState(() => {
     const base = value?.firefighters ?? [];
 
     return Array.from(
-      { length: firefightersCount },
+      { length: countFirefighters(places, value?.driver, value?.commander) },
       (_, index) => base[index] ?? "",
     );
   });
+  const firefightersCount = countFirefighters(places, driver, commander);
 
   const prevValueRef = useRef();
 

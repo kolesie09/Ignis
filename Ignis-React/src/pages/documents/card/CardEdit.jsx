@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import CrewCar from "../../../components/DepartureCard/CarCrewCard";
 import { apiFetch } from "../../../api/api";
 import AddItemModal from "../../../components/AddItemModal";
+import { countFirefighters } from "../../../components/DepartureCard/crewSlots";
 
 const toISODate = (d) => {
   const y = d.getFullYear();
