@@ -120,6 +120,7 @@ export default function DepartureCard() {
   const [crews, setCrews] = useState({});
 
   const [eligibleDrivers, setEligibleDrivers] = useState({});
+  const [qualifiedCommanders, setQualifiedCommanders] = useState(null);
 
   const [typeCards, setTypeCards] = useState([]);
   const [typeCard, setTypeCard] = useState("");
@@ -192,6 +193,29 @@ export default function DepartureCard() {
     };
 
     fetchVehicles();
+  }, []);
+
+  useEffect(() => {
+    const fetchQualifiedCommanders = async () => {
+      try {
+        const response = await apiFetch(
+          `/api/departure-cards/qualified-commanders`,
+        );
+
+        if (!response.ok) {
+          console.error("Nie udało sie pobrać dowódców");
+          return;
+        }
+
+        const data = await response.json();
+
+        setQualifiedCommanders(data.map(String));
+      } catch (error) {
+        console.error("Błąd podczas pobierania dowódców: ", error);
+      }
+    };
+
+    fetchQualifiedCommanders();
   }, []);
 
   const usedAll = useMemo(() => collectUsed(crews), [crews]);
@@ -1065,6 +1089,7 @@ export default function DepartureCard() {
                     allowedDrivers={(eligibleDrivers[vehicle.id] ?? []).map(
                       String,
                     )}
+                    qualifiedCommanders={qualifiedCommanders}
                     driverError={formErrors[`crew_${vehicle.id}_driver`]}
                     commanderError={formErrors[`crew_${vehicle.id}_commander`]}
                   />
