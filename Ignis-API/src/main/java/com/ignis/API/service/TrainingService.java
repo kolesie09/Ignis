@@ -73,7 +73,7 @@ public class TrainingService {
     public void addTraining(Long firefighterId, TrainingRequest request, FireStation fireStation, String login, boolean isSuperAdmin){
         Firefighter firefighter = findFirefighterInStation(firefighterId, fireStation, isSuperAdmin);
 
-        User createBy = userRepository.findByLogin(login)
+        User createdBy = userRepository.findByLogin(login)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono użytkownika"));
 
         TrainingName trainingName = trainingNameRepository.findById(request.trainingNameId())
@@ -87,7 +87,7 @@ public class TrainingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data ważności musi być później niż data ukończenia szkolenia");
         }
 
-        trainingRepository.save(new Training(firefighter.getUser(), trainingName, request.dateTraining(), request.dateNextTraining(), createBy));
+        trainingRepository.save(new Training(firefighter.getUser(), trainingName, request.dateTraining(), request.dateNextTraining(), createdBy));
     }
 
     @Transactional
