@@ -1,3 +1,7 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "../api/api";
+import SignatureModal from "../components/SignatureModal.jsx";
+import { useCardSigning } from "../hooks/useCardSigning";
 import { Card, CardBody } from "../components/Card.jsx";
 import { Button } from "../components/Button.jsx";
 import { Input } from "../components/Inputs.jsx";
@@ -8,13 +12,80 @@ import {
   ChevronRight,
   MoreVertical,
   Plus,
+  Signature,
 } from "lucide-react";
 import { AvatarStack } from "../components/Avatar.jsx";
-import React from "react";
 
 export default function Home({ setSelected, setOpenRight }) {
+  const [cardsToSign, setCardsToSign] = useState([]);
+
+  const fetchCardsToSign = useCallback(async () => {
+    try {
+      const response = await apiFetch("/api/departure-cards/to-sign");
+      if (!response.ok) {
+        return;
+      }
+      setCardsToSign(await response.json());
+    } catch {
+      // brak połączenia – strona główna działa dalej, po prostu bez tej sekcji
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCardsToSign();
+  }, [fetchCardsToSign]);
+
+  const {
+    signTarget,
+    mySignature,
+    signError,
+    signing,
+    openSignModal,
+    handleSign,
+    closeSignModal,
+  } = useCardSigning(fetchCardsToSign);
   return (
     <div className="grid gap-4">
+      {cardsToSign.length > 0 && (
+        <Card>
+          <CardBody className="p-4">
+            <h3 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Karty do podpisania
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {cardsToSign.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 p-4"
+                >
+                  <div className="mb-2 flex items-center gap-2">
+                    <Signature className="h-5 w-5 text-zinc-500" />
+                    <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                      Karta wyjazdu nr {c.departureNumber}
+                    </p>
+                  </div>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {c.typeCardName} • {c.incidentName}
+                  </p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {c.placeName}
+                  </p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {c.departureDate}, {c.hourDeparture?.slice(0, 5)} –{" "}
+                    {c.hourReturn?.slice(0, 5)}
+                  </p>
+                  <button
+                    onClick={() => openSignModal(c)}
+                    className="mt-3 w-full rounded-xl bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+                  >
+                    Podpisz
+                  </button>
+                </div>
+              ))}
+            </div>
+          </CardBody>
+        </Card>
+      )}
       {/* Quick Access */}
       <Card>
         <CardBody className="p-4">
@@ -143,6 +214,16 @@ export default function Home({ setSelected, setOpenRight }) {
           </table>
         </CardBody>
       </Card>
+      {signTarget && (
+        <SignatureModal
+          signature={mySignature}
+          title={`Podpisz kartę wyjazdu nr ${signTarget.departureNumber}`}
+          onClose={closeSignModal}
+          onConfirm={handleSign}
+          error={signError}
+          disabled={signing}
+        />
+      )}
     </div>
   );
 }
