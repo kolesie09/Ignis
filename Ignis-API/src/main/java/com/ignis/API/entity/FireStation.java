@@ -10,7 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import lombok.Getter;
+@Getter
 @Entity
 @Table(name = "fire_station")
 public class FireStation {
@@ -33,6 +34,9 @@ public class FireStation {
     @JoinColumn(name = "municipality_id", nullable = false)
     private Municipality municipality;
 
+    @Column(name = "board_token", unique = true, length = 64)
+    private String boardToken;
+
     protected FireStation() {
     }
 
@@ -40,26 +44,16 @@ public class FireStation {
             String name,
             LocalDate establishmentDate,
             Municipality municipality
+           
     ) {
         this.name = name;
         this.establishmentDate = establishmentDate;
         this.municipality = municipality;
+        
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public LocalDate getEstablishmentDate() {
-        return establishmentDate;
-    }
-
-    public Municipality getMunicipality() {
-        return municipality;
+    public void changeBoardToken(String boardToken) {
+        this.boardToken = boardToken;
     }
 
 }
