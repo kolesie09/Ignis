@@ -26,6 +26,7 @@ public class DepartureCardDetailsResponse {
     private String typeCardName;
     private Long typeCardId;
     private String commanderName;
+    private Long commanderId;
     private String createdByName;
     private Integer trip;
 
@@ -49,6 +50,7 @@ public class DepartureCardDetailsResponse {
             String typeCardName,
             Long typeCardId,
             String commanderName,
+            Long commanderId,
             String createdByName,
             List<VehicleCrewResponse> vehicles,
             Integer trip
@@ -70,6 +72,7 @@ public class DepartureCardDetailsResponse {
         this.typeCardName = typeCardName;
         this.typeCardId = typeCardId;
         this.commanderName = commanderName;
+        this.commanderId = commanderId;
         this.createdByName = createdByName;
         this.vehicles = vehicles;
         this.trip = trip;

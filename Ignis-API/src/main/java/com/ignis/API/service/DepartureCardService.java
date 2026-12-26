@@ -453,6 +453,7 @@ public class DepartureCardService {
                 typeCardName,
                 typeCardId,
                 commanderName,
+                card.getCommander().getId(),
                 createdByName,
                 vehicleCrews,
                 card.getTrip()
