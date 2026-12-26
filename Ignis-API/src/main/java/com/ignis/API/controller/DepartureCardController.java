@@ -1,10 +1,15 @@
 package com.ignis.API.controller;
 
+import com.ignis.API.service.CardPdfService;
+
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,10 +38,12 @@ public class DepartureCardController {
 
     private final FireStationService fireStationService;
     private final DepartureCardService departureCardService;
+    private final CardPdfService cardPdfService;
 
-    public DepartureCardController(DepartureCardService departureCardService, FireStationService fireStationService) {
+    public DepartureCardController(DepartureCardService departureCardService, FireStationService fireStationService, CardPdfService cardPdfService) {
         this.departureCardService = departureCardService;
         this.fireStationService = fireStationService;
+        this.cardPdfService = cardPdfService;
     }
 
     @PostMapping
@@ -67,7 +74,6 @@ public class DepartureCardController {
        return ResponseEntity.ok(departureCardService.getCardsToSign(fireStation.getId(), authentication.getName()));
     }
     
-
     @GetMapping("/{id}")
     public ResponseEntity<DepartureCardDetailsResponse> getCardDetails(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,
             Authentication authentication) {
@@ -114,5 +120,15 @@ public class DepartureCardController {
         return ResponseEntity.noContent().build();
     }
     
-
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> getCardPdf(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        byte[] pdf = cardPdfService.generateCardPdf(id, fireStation.getId());
+        
+        return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"karta-" + id + ".pdf\"")
+        .body(pdf);
+    }
+    
 }

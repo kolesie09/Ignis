@@ -437,7 +437,8 @@ public class DepartureCardService {
                                     role.getFirefighter().getUser().getName()
                                     + " "
                                     + role.getFirefighter().getUser().getLastName(),
-                                    role.getTypeFunction().getName()
+                                    role.getTypeFunction().getName(),
+                                    role.getFirefighter().getUser().getNick()
                             ))
                             .toList();
 
