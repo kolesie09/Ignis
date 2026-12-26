@@ -1,6 +1,7 @@
 package com.ignis.API.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import jakarta.persistence.Column;
@@ -74,6 +75,9 @@ public class Card {
     @Column(name = "is_active")
     private Boolean isActive;
 
+    @Column(name = "signed_at")
+    private LocalDateTime signedAt;
+
     public Card() {
     }
 
@@ -93,6 +97,7 @@ public class Card {
             FireStation fireStation,
             Long parentCardId,
             Boolean isActive
+            
     ) {
         this.departureNumber = departureNumber;
         this.departureDate = departureDate;
@@ -109,12 +114,17 @@ public class Card {
         this.fireStation = fireStation;
         this.parentCardId = parentCardId;
         this.isActive = isActive;
+        
     }
 
     
 
     public void deactivate() {
         this.isActive = false;
+    }
+
+    public void sign(){
+        this.signedAt = LocalDateTime.now();
     }
 
 }

@@ -17,12 +17,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.DepartureCardRequest;
+import com.ignis.API.dto.request.SignCardRequest;
 import com.ignis.API.dto.response.DepartureCardDetailsResponse;
 import com.ignis.API.dto.response.DepartureCardHistoryResponse;
 import com.ignis.API.dto.response.DepartureCardResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.DepartureCardService;
 import com.ignis.API.service.FireStationService;
+
 
 import jakarta.validation.Valid;
 
@@ -96,6 +98,14 @@ public class DepartureCardController {
                 FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
             
         return ResponseEntity.ok(departureCardService.getQualifiedCommanders(fireStation));
+    }
+    
+    @PostMapping("/{id}/sign")
+    public ResponseEntity<Void> signCard(@PathVariable Long id, @Valid @RequestBody SignCardRequest request, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+        FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+        departureCardService.signCard(id, authentication.getName(), fireStation.getId(), request.signature());
+        
+        return ResponseEntity.noContent().build();
     }
     
 

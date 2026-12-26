@@ -35,6 +35,8 @@ public class User {
     private String lastName;
     private LocalDate dateOfBirth;
     private String nick;
+    @Column(name = "signature", columnDefinition = "MEDIUMTEXT")
+    private String signature;
 
     @Column(name = "active", nullable = false)
     private boolean active;

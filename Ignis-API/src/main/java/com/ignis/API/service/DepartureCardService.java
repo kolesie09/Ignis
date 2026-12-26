@@ -37,6 +37,7 @@ import com.ignis.API.entity.Place;
 import com.ignis.API.entity.Street;
 import com.ignis.API.entity.TypeCard;
 import com.ignis.API.entity.TypeFunction;
+import com.ignis.API.entity.User;
 import com.ignis.API.entity.VehicleToCard;
 import com.ignis.API.exception.ResourceNotFoundException;
 import com.ignis.API.repository.CardRepository;
@@ -689,4 +690,37 @@ public class DepartureCardService {
         return trainingRepository.findFirefighterIdsWithTraining(fireStation.getId(), COMMANDER_TRAINING_IDS);
     }
 
+    @Transactional
+    public void signCard(Long cardId, String login, Long fireStationId, String signature){
+        Card card = cardRepository.findById(cardId)
+        .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
+
+        if(!card.getFireStation().getId().equals(fireStationId)){
+            throw new ResourceNotFoundException("Nie znaleziono karty wyjazdu.");
+        }
+
+        if(!card.getIsActive()){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ta karta została już poprawiona. Odśwież stronę i podpisz aktualną wersję.");
+        }
+
+        User commanderUser = card.getCommander().getUser();
+
+        if(commanderUser == null || !commanderUser.getLogin().equals(login)){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tylko dowódca akcji może podpisać kartę.");
+        }
+
+        if(card.getSignedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Karta jest już podpisana.");
+        }
+
+        if(signature != null){
+            commanderUser.setSignature(signature);
+        }
+
+        if(commanderUser.getSignature() == null){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Najpierw stwórz swój podpis.");
+        }
+
+        card.sign();
+    }
 }
