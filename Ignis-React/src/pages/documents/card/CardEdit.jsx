@@ -215,6 +215,26 @@ export default function CardEdit() {
 
   const [qualifiedCommanders, setQualifiedCommanders] = useState(null);
 
+  const [cardCommander, setCardCommander] = useState("");
+
+  const commanderOptions = useMemo(
+    () =>
+      firefighters.filter((f) =>
+        Object.values(crews).some((crew) => crew.commander === f.value),
+      ),
+    [crews, firefighters],
+  );
+
+  useEffect(() => {
+    const ids = commanderOptions.map((o) => o.value);
+    if (ids.length === 0) {
+      return;
+    }
+    if (!ids.includes(cardCommander)) {
+      setCardCommander(ids[0]);
+    }
+  }, [commanderOptions, cardCommander]);
+
   useEffect(() => {
     const fetchCardToEdit = async () => {
       try {
@@ -251,6 +271,9 @@ export default function CardEdit() {
           data.incidentTypeId != null ? String(data.incidentTypeId) : "",
         );
         setTypeCard(data.typeCardId != null ? String(data.typeCardId) : "");
+        setCardCommander(
+          data.commanderId != null ? String(data.commanderId) : "",
+        );
 
         if (data.trip != null) {
           const tripValue = String(data.trip);
@@ -928,6 +951,9 @@ export default function CardEdit() {
     if (!typeCard) {
       errors.typeCard = "Wybierz typ karty.";
     }
+    if (!commanderOptions.some((o) => o.value === cardCommander)) {
+      errors.cardCommander = "Wybierz dowódcę akcji.";
+    }
     if (!date) {
       errors.date = "Wybierz datę zdarzenia.";
     }
@@ -1032,7 +1058,7 @@ export default function CardEdit() {
       streetId: street ? Number(street) : null,
       distance: distance ? Number(distance) : null,
       incidentId: reason ? Number(reason) : null,
-      commanderId: 2,
+      cardCommanderId: cardCommander ? Number(cardCommander) : null,
       typeCardId: typeCard ? Number(typeCard) : null,
       crews: selectedCrews,
     };
@@ -1386,6 +1412,17 @@ export default function CardEdit() {
           </CardBody>
         </Card>
         <div className="lg:col-span-3 flex justify-end">
+          <div className="w-80 mr-3">
+            <SelectInput
+              value={cardCommander}
+              onChange={setCardCommander}
+              options={commanderOptions}
+              label="Dowódca akcji: "
+              placeholder="— najpierw wybierz dowódców pojazdów —"
+              required
+              error={formErrors.cardCommander}
+            />
+          </div>
           <button
             type="button"
             onClick={handleSaveDepartureCard}
