@@ -5,6 +5,7 @@ import { MoreVertical, Signature } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/api";
 import SignatureModal from "../../components/SignatureModal";
+import { useCardSigning } from "../../hooks/useCardSigning";
 
 export default function History() {
   const navigate = useNavigate();
@@ -12,11 +13,6 @@ export default function History() {
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [signTarget, setSignTarget] = useState(null);
-  const [mySignature, setMySignature] = useState(null);
-  const [signError, setSignError] = useState("");
-  const [signing, setSigning] = useState(false);
 
   const fetchCards = useCallback(async () => {
     try {
@@ -39,48 +35,15 @@ export default function History() {
     fetchCards();
   }, [fetchCards]);
 
-  const openSignModal = async (card) => {
-    setSignError("");
-    try {
-      const response = await apiFetch("/api/users/me/signature");
-      if (!response.ok) {
-        alert("Nie udało się pobrać podpisu.");
-        return;
-      }
-      const data = await response.json();
-      setMySignature(data.signature);
-      setSignTarget(card);
-    } catch {
-      alert("Brak połączenia z serwerem.");
-    }
-  };
-
-  const handleSign = async (newSignature) => {
-    setSigning(true);
-    setSignError("");
-    try {
-      const response = await apiFetch(
-        `/api/departure-cards/${signTarget.id}/sign`,
-        {
-          method: "POST",
-          body: JSON.stringify(newSignature ? { signature: newSignature } : {}),
-        },
-      );
-
-      if (!response.ok) {
-        const message = await response.text();
-        setSignError(message || "Nie udało się podpisać karty.");
-        return;
-      }
-
-      setSignTarget(null);
-      await fetchCards();
-    } catch {
-      setSignError("Brak połączenia z serwerem.");
-    } finally {
-      setSigning(false);
-    }
-  };
+  const {
+    signTarget,
+    mySignature,
+    signError,
+    signing,
+    openSignModal,
+    handleSign,
+    closeSignModal,
+  } = useCardSigning(fetchCards);
 
   return (
     <div className="grid ">
@@ -209,7 +172,7 @@ export default function History() {
         <SignatureModal
           signature={mySignature}
           title={`Podpisz kartę wyjazdu nr ${signTarget.departureNumber}`}
-          onClose={() => setSignTarget(null)}
+          onClose={closeSignModal}
           onConfirm={handleSign}
           error={signError}
           disabled={signing}
