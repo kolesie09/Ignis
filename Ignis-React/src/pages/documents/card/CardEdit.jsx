@@ -217,6 +217,8 @@ export default function CardEdit() {
 
   const [cardCommander, setCardCommander] = useState("");
 
+  const [saveError, setSaveError] = useState("");
+
   const commanderOptions = useMemo(
     () =>
       firefighters.filter((f) =>
@@ -1026,6 +1028,7 @@ export default function CardEdit() {
 
   const handleSaveDepartureCard = async () => {
     const isValid = validateDepartureCard();
+    setSaveError("");
 
     if (!isValid) {
       return;
@@ -1075,7 +1078,7 @@ export default function CardEdit() {
           "Nie udało się zapisać karty wyjazdu.",
         );
 
-        console.error(message);
+        setSaveError(message);
         return;
       }
 
@@ -1088,6 +1091,7 @@ export default function CardEdit() {
       console.log("Zapisano kartę wyjazdu:", savedCard);
     } catch (error) {
       console.error("Błąd zapisu karty wyjazdu:", error);
+      setSaveError("Brak połączenia z serwerem. Spróbuj ponownie.");
     }
   };
 
@@ -1411,6 +1415,11 @@ export default function CardEdit() {
             )}
           </CardBody>
         </Card>
+        {saveError && (
+          <div className="lg:col-span-3 rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-300">
+            {saveError}
+          </div>
+        )}
         <div className="lg:col-span-3 flex justify-end">
           <div className="w-80 mr-3">
             <SelectInput

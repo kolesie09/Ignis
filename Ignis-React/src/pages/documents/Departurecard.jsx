@@ -128,6 +128,8 @@ export default function DepartureCard() {
 
   const [cardCommander, setCardCommander] = useState("");
 
+  const [saveError, setSaveError] = useState("");
+
   useEffect(() => {
     const fetchDrivers = async () => {
       if (!date) return;
@@ -803,6 +805,7 @@ export default function DepartureCard() {
 
   const handleSaveDepartureCard = async () => {
     const isValid = validateDepartureCard();
+    setSaveError("");
 
     if (!isValid) {
       return;
@@ -851,7 +854,7 @@ export default function DepartureCard() {
           "Nie udało się zapisać karty wyjazdu.",
         );
 
-        console.error(message);
+        setSaveError(message);
         return;
       }
 
@@ -866,6 +869,7 @@ export default function DepartureCard() {
       console.log("Zapisano kartę wyjazdu:", savedCard);
     } catch (error) {
       console.error("Błąd zapisu karty wyjazdu:", error);
+      setSaveError("Brak połączenia z serwerem. Spróbuj ponownie.");
     }
   };
 
@@ -1125,6 +1129,11 @@ export default function DepartureCard() {
             )}
           </CardBody>
         </Card>
+        {saveError && (
+          <div className="lg:col-span-3 rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-300">
+            {saveError}
+          </div>
+        )}
         <div className="lg:col-span-3 flex justify-end">
           <div className="w-80 mr-3">
             <SelectInput
