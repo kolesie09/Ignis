@@ -25,7 +25,6 @@ import com.ignis.API.entity.FireStation;
 import com.ignis.API.service.DepartureCardService;
 import com.ignis.API.service.FireStationService;
 
-
 import jakarta.validation.Valid;
 
 @RestController
@@ -61,6 +60,13 @@ public class DepartureCardController {
 
         return ResponseEntity.ok(departureCardService.getCardHistory(fireStation.getId(), authentication.getName()));
     }
+
+    @GetMapping("/to-sign")
+    public ResponseEntity<List<DepartureCardHistoryResponse>> getCardsToSign(@RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId, Authentication authentication) {
+       FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
+       return ResponseEntity.ok(departureCardService.getCardsToSign(fireStation.getId(), authentication.getName()));
+    }
+    
 
     @GetMapping("/{id}")
     public ResponseEntity<DepartureCardDetailsResponse> getCardDetails(@PathVariable Long id, @RequestHeader(value = "X-Fire-Station-Id", required = false) Long fireStationId,

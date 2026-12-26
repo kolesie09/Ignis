@@ -43,4 +43,7 @@ public interface CardRepository extends JpaRepository<Card, Long> {
             @Param("typeCardId") Long typeCardId,
             @Param("yearStart") LocalDate yearStart,
             @Param("yearEnd") LocalDate yearEnd);
+
+    List<Card> findByFireStationIdAndIsActiveTrueAndSignedAtIsNullAndCommanderUserLoginOrderByDepartureDateDescDepartureTimeDesc(
+        Long fireStationId, String login);
 }

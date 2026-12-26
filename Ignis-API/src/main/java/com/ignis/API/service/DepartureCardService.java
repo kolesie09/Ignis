@@ -344,9 +344,19 @@ public class DepartureCardService {
 
     // Metoda do pobierania historii kart wyjazdu
     public List<DepartureCardHistoryResponse> getCardHistory(Long fireStationId, String login) {
-        List<Card> cards = cardRepository.findByFireStationIdAndIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc(fireStationId);
+    List<Card> cards = cardRepository.findByFireStationIdAndIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc(fireStationId);
 
-        return cards.stream().map(card -> {
+    return cards.stream().map(card -> toHistoryResponse(card, login)).toList();
+    }
+
+    public List<DepartureCardHistoryResponse> getCardsToSign(Long fireStationId, String login) {
+    List<Card> cards = cardRepository.findByFireStationIdAndIsActiveTrueAndSignedAtIsNullAndCommanderUserLoginOrderByDepartureDateDescDepartureTimeDesc(fireStationId, login);
+
+    return cards.stream().map(card -> toHistoryResponse(card, login)).toList();
+}
+
+    private DepartureCardHistoryResponse toHistoryResponse(Card card, String login){
+
             String cityName = card.getPlace().getCity().getName();
 
             String streetName = card.getPlace().getStreet() != null
@@ -381,7 +391,7 @@ public class DepartureCardService {
                     signed,
                     canSign
             );
-        }).toList();
+        
     }
 
     // Metoda do pobierania szczegółów karty wyjazdu
@@ -464,7 +474,7 @@ public class DepartureCardService {
                 card.getTrip()
         );
     }
-
+    
     // Metoda do tworzenia rewizji karty wyjazdu
     @Transactional
     public DepartureCardResponse createCardRevision(Long parentCardId, DepartureCardRequest request, String login, Long fireStationId) {
