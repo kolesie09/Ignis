@@ -15,6 +15,8 @@ public class DepartureCardHistoryResponse {
     private String incidentName;
     private String commanderName;
     private String typeCardName;
+    private boolean signed;
+    private boolean canSign;
 
     public DepartureCardHistoryResponse() {
     }
@@ -28,7 +30,9 @@ public class DepartureCardHistoryResponse {
             String placeName,
             String incidentName,
             String commanderName,
-            String typeCardName
+            String typeCardName,
+            boolean signed,
+            boolean canSign
     ) {
         this.id = id;
         this.departureNumber = departureNumber;
@@ -39,6 +43,8 @@ public class DepartureCardHistoryResponse {
         this.incidentName = incidentName;
         this.commanderName = commanderName;
         this.typeCardName = typeCardName;
+        this.signed = signed;
+        this.canSign = canSign;
     }
 
     public Long getId() {
@@ -75,5 +81,13 @@ public class DepartureCardHistoryResponse {
 
     public String getTypeCardName() {
         return typeCardName;
+    }
+
+    public boolean isSigned(){
+        return signed;
+    }
+
+    public boolean isCanSign(){
+        return canSign;
     }
 }

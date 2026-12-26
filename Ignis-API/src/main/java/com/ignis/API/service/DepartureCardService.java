@@ -343,7 +343,7 @@ public class DepartureCardService {
     }
 
     // Metoda do pobierania historii kart wyjazdu
-    public List<DepartureCardHistoryResponse> getCardHistory(Long fireStationId) {
+    public List<DepartureCardHistoryResponse> getCardHistory(Long fireStationId, String login) {
         List<Card> cards = cardRepository.findByFireStationIdAndIsActiveTrueOrderByDepartureDateDescReturnTimeDescDepartureTimeDescDepartureNumberDesc(fireStationId);
 
         return cards.stream().map(card -> {
@@ -365,6 +365,8 @@ public class DepartureCardService {
 
             String typeCardName = card.getTypeCard().getName();
 
+            boolean signed = card.getSignedAt() != null;
+            boolean canSign = !signed && login.equals(card.getCommander().getUser().getLogin());
 
             return new DepartureCardHistoryResponse(
                     card.getId(),
@@ -375,7 +377,9 @@ public class DepartureCardService {
                     placeName,
                     incidentName,
                     commanderName,
-                    typeCardName
+                    typeCardName,
+                    signed,
+                    canSign
             );
         }).toList();
     }

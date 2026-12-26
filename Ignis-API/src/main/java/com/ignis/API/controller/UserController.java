@@ -2,6 +2,7 @@ package com.ignis.API.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ignis.API.dto.request.LoginRequest;
 import com.ignis.API.dto.response.LoginResponse;
+import com.ignis.API.dto.response.SignatureResponse;
 import com.ignis.API.service.UserService;
+
 
 @CrossOrigin(origins = "${app.cors.allowed-origin-patterns}")
 @RestController
@@ -45,4 +48,10 @@ public class UserController {
     public ResponseEntity<String> adminTest() {
         return ResponseEntity.ok("Masz dostęp jako ADMIN");
     }
+
+    @GetMapping("/me/signature")
+    public ResponseEntity<SignatureResponse> getMySignature(Authentication authentication) {
+        return ResponseEntity.ok(userService.getMySignature(authentication.getName()));
+    }
+    
 }

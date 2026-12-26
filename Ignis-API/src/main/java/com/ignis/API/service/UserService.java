@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.ignis.API.dto.request.RegisterByInvitationRequest;
 import com.ignis.API.dto.response.LoginResponse;
+import com.ignis.API.dto.response.SignatureResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.entity.FirefighterStatus;
@@ -114,4 +115,8 @@ public class UserService {
         return candidate;
     }
 
+    public SignatureResponse getMySignature(String login){
+        User user = getUserByLogin(login);
+        return new SignatureResponse(user.getSignature());
+    }
 }
