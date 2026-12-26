@@ -78,11 +78,11 @@ export default function CrewCar({
     setCommander(value.commander ?? "");
     setFirefighters(
       Array.from(
-        { length: firefightersCount },
+        { length: countFirefighters(places, value.driver, value.commander) },
         (_, index) => value.firefighters?.[index] ?? "",
       ),
     );
-  }, [value, firefightersCount]);
+  }, [value, places]);
 
   useEffect(() => {
     if (value) {

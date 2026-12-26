@@ -17,17 +17,6 @@ const toISODate = (d) => {
   return `${y}-${m}-${day}`;
 };
 
-// Helper functions for crew management
-const getFirefighterSlots = (places) => {
-  const placesNumber = Number(places);
-
-  if (!Number.isFinite(placesNumber)) {
-    return 0;
-  }
-
-  return Math.max(placesNumber - 2, 0);
-};
-
 const emptyCrew = (n) => {
   const count = Number(n);
 
@@ -344,13 +333,20 @@ export default function CardEdit() {
           const updatedCrews = { ...prev };
 
           vehicleOptions.forEach((vehicle) => {
-            const firefighterSlots = getFirefighterSlots(vehicle.places);
             const existingCrew = updatedCrews[vehicle.id];
 
             if (!existingCrew) {
-              updatedCrews[vehicle.id] = emptyCrew(firefighterSlots);
+              updatedCrews[vehicle.id] = emptyCrew(
+                countFirefighters(vehicle.places),
+              );
               return;
             }
+
+            const firefighterSlots = countFirefighters(
+              vehicle.places,
+              existingCrew.driver,
+              existingCrew.commander,
+            );
 
             updatedCrews[vehicle.id] = {
               driver: existingCrew.driver ?? "",
@@ -1369,7 +1365,7 @@ export default function CardEdit() {
                     teams={firefighters}
                     value={
                       crews[vehicle.id] ||
-                      emptyCrew(Math.max(Number(vehicle.places) - 2, 0))
+                      emptyCrew(countFirefighters(vehicle.places))
                     }
                     onChange={(value) => handleChangeCrew(vehicle.id, value)}
                     places={vehicle.places}
