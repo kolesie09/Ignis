@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/api";
 import SignatureModal from "../../components/SignatureModal";
 import { useCardSigning } from "../../hooks/useCardSigning";
+import { downloadCardPdf } from "../../api/downloadCardPdf";
 
 export default function History() {
   const navigate = useNavigate();
@@ -13,6 +14,14 @@ export default function History() {
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const handleDownloadPdf = async (card) => {
+    try {
+      await downloadCardPdf(card);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
 
   const fetchCards = useCallback(async () => {
     try {
@@ -146,6 +155,14 @@ export default function History() {
                               className="group flex w-full items-center justify-center rounded-md px-2 py-2 text-sm text-gray-900 dark:text-gray-100 data-[focus]:bg-blue-500 data-[focus]:text-white"
                             >
                               Edytuj
+                            </button>
+                          </MenuItem>
+                          <MenuItem>
+                            <button
+                              onClick={() => handleDownloadPdf(r)}
+                              className="group flex w-full items-center justify-center rounded-md px-2 py-2 text-sm text-gray-900 dark:text-gray-100 data-[focus]:bg-blue-500 data-[focus]:text-white"
+                            >
+                              Pobierz PDF
                             </button>
                           </MenuItem>
                           {r.canSign && (
