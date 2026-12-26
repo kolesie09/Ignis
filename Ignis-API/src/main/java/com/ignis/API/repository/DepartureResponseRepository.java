@@ -1,6 +1,7 @@
 package com.ignis.API.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,4 +12,5 @@ public interface DepartureResponseRepository extends JpaRepository<DepartureResp
 
     Optional<DepartureResponse> findFirstByFirefighterIdAndCancelledAtIsNullAndRespondedAtAfterOrderByRespondedAtDesc(Long firefighterId, LocalDateTime since);
     
+    List<DepartureResponse> findByFirefighterFireStationIdAndCancelledAtIsNullAndRespondedAtAfterOrderByRespondedAtAsc(Long fireStationId, LocalDateTime since);
 }

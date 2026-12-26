@@ -55,5 +55,4 @@ public class DepartureResponseController {
        return ResponseEntity.ok(departureResponseService.regenerateBoardToken(fireStation.getId()));
     }
     
-    
 }

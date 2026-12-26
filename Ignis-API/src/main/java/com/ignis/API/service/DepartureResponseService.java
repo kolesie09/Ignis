@@ -1,20 +1,25 @@
 package com.ignis.API.service;
 
-import com.ignis.API.repository.DepartureResponseRepository;
-import com.ignis.API.repository.FireStationRepository;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ignis.API.dto.response.BoardEntryResponse;
+import com.ignis.API.dto.response.BoardResponse;
 import com.ignis.API.dto.response.DepartureStatusResponse;
 import com.ignis.API.dto.response.TokenResponse;
 import com.ignis.API.entity.DepartureResponse;
 import com.ignis.API.entity.FireStation;
 import com.ignis.API.entity.Firefighter;
 import com.ignis.API.exception.ResourceNotFoundException;
+import com.ignis.API.repository.DepartureResponseRepository;
+import com.ignis.API.repository.FireStationRepository;
 import com.ignis.API.repository.FirefighterRepository;
 
 @Service
@@ -25,11 +30,13 @@ public class DepartureResponseService {
     private final FirefighterRepository firefighterRepository;
     private final FireStationRepository fireStationRepository;
     private final DepartureResponseRepository departureResponseRepository;
+    private final DepartureCardService departureCardService;
 
-    public DepartureResponseService(FirefighterRepository firefighterRepository, FireStationRepository fireStationRepository, DepartureResponseRepository departureResponseRepository){
+    public DepartureResponseService(FirefighterRepository firefighterRepository, FireStationRepository fireStationRepository, DepartureResponseRepository departureResponseRepository, DepartureCardService departureCardService){
         this.firefighterRepository = firefighterRepository;
         this.fireStationRepository = fireStationRepository;
         this.departureResponseRepository = departureResponseRepository;
+        this.departureCardService = departureCardService;
     }
 
     public TokenResponse getMyResponseToken(String login){
@@ -94,6 +101,42 @@ public class DepartureResponseService {
         return toStatus(firefighter, null);
     }
 
+    @Transactional(readOnly = true)
+    public BoardResponse getBoard(String token){
+        FireStation fireStation = fireStationRepository.findByBoardToken(token)
+            .orElseThrow(() -> new ResourceNotFoundException("Nieprawidłowy link tablicy."));
+
+        LocalDateTime since = LocalDateTime.now().minusMinutes(RESPONSE_VALID_MINUTES);
+
+        List<DepartureResponse> responses = departureResponseRepository.findByFirefighterFireStationIdAndCancelledAtIsNullAndRespondedAtAfterOrderByRespondedAtAsc(fireStation.getId(), since);
+
+        Set<Long> driverIds = departureCardService.getEligibleDrivers(LocalDate.now(), fireStation)
+            .values()
+            .stream()
+            .flatMap(List::stream)
+            .collect(Collectors.toSet());
+
+        Set<Long> commanderIds = departureCardService.getQualifiedCommanders(fireStation)
+            .stream()
+            .collect(Collectors.toSet());
+
+        List<BoardEntryResponse> entries = responses.stream()
+        .map(r -> {
+            Firefighter firefighter = r.getFirefighter();
+            Long firefighterId = firefighter.getId();
+
+            return new BoardEntryResponse(
+                fullName(firefighter),
+                r.getRespondedAt(),
+                driverIds.contains(firefighterId),
+                commanderIds.contains(firefighterId)
+            );
+        })
+        .toList();
+
+        return new BoardResponse(fireStation.getName(), entries);
+    }
+
     private Firefighter findByResponseToken(String token){
         return firefighterRepository.findByResponseToken(token)
         .orElseThrow(() -> new ResourceNotFoundException("Nieprawidłowy link zgłoszenia."));
@@ -107,7 +150,11 @@ public class DepartureResponseService {
     }
 
     private DepartureStatusResponse toStatus(Firefighter firefighter, DepartureResponse active){
-        String name = firefighter.getUser().getName() + " " + firefighter.getUser().getLastName();
-        return new DepartureStatusResponse(name, active != null, active != null ? active.getRespondedAt():null);
+        return new DepartureStatusResponse(fullName(firefighter), active != null, active != null ? active.getRespondedAt():null);
     }
+
+    private String fullName(Firefighter firefighter){
+        return firefighter.getUser().getName() + " " + firefighter.getUser().getLastName();
+    }
+
 }
