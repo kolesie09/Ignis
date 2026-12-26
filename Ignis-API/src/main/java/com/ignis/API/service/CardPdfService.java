@@ -1,15 +1,14 @@
 package com.ignis.API.service;
 
+import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.awt.Color;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +36,7 @@ import com.lowagie.text.pdf.PdfWriter;
 public class CardPdfService {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final Map<String, Integer> FUNCTION_ORDER = Map.of("Kierowca", 0, "Dowódca", 1, "Strażak", 2);
-    private static final Map<String, String> FUNCTION_LETTER = Map.of("Kierowca", "K", "Dowódca", "D", "Strażak", "R");
+    
 
     private final DepartureCardService departureCardService;
     private final CardRepository cardRepository;
@@ -53,6 +51,7 @@ public class CardPdfService {
     cell.setHorizontalAlignment(Element.ALIGN_CENTER);
     cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
     cell.setPadding(4);
+    cell.setMinimumHeight(20);
     return cell;
     }
 
@@ -141,39 +140,47 @@ public class CardPdfService {
             table.addCell(centerCell("Czas udziału w działaniach", cellFont));
 
             long hours = countHours(card);
+
+            List<List<CrewRow>> vehicleRows = card.getVehicles().stream()
+                    .map(this::buildRows)
+                    .toList();
+            int totalRows = vehicleRows.stream().mapToInt(List::size).sum();
+
             int lp = 1;
-            int peopleCount = 0;
+            boolean timeCellAdded = false;
 
-            for (VehicleCrewResponse vehicle : card.getVehicles()) {
-                List<CrewMemberResponse> crew = vehicle.getCrew().stream()
-                        .sorted(Comparator
-                                .comparing((CrewMemberResponse member) -> FUNCTION_ORDER.getOrDefault(member.getFunctionName(), 9))
-                                .thenComparing(CrewMemberResponse::getNick))
-                        .toList();
+            for (int v = 0; v < card.getVehicles().size(); v++) {
+                VehicleCrewResponse vehicle = card.getVehicles().get(v);
+                List<CrewRow> rows = vehicleRows.get(v);
 
-                for (int i = 0; i < crew.size(); i++) {
-                    CrewMemberResponse member = crew.get(i);
+                for (int i = 0; i < rows.size(); i++) {
+                    CrewRow row = rows.get(i);
 
                     table.addCell(centerCell(String.valueOf(lp++), cellFont));
 
                     if (i == 0) {
                         PdfPCell vehicleCell = centerCell(vehicle.getOperationalName(), cellFont);
-                        vehicleCell.setRowspan(crew.size());
+                        vehicleCell.setRowspan(rows.size());
                         table.addCell(vehicleCell);
                     }
 
-                    table.addCell(centerCell(FUNCTION_LETTER.getOrDefault(member.getFunctionName(), "?"), cellFont));
-                    table.addCell(centerCell(member.getNick(), cellFont));
+                    table.addCell(centerCell(row.letter(), cellFont));
+                    table.addCell(centerCell(row.nick(), cellFont));
 
-                    if (i == 0) {
+                    if (!timeCellAdded) {
                         PdfPCell timeCell = centerCell(hours + " h", cellFont);
-                        timeCell.setRowspan(crew.size());
+                        timeCell.setRowspan(totalRows);
                         table.addCell(timeCell);
+                        timeCellAdded = true;
                     }
                 }
-
-                peopleCount += crew.size();
             }
+
+            long peopleCount = card.getVehicles().stream()
+                    .flatMap(vehicle -> vehicle.getCrew().stream())
+                    .map(CrewMemberResponse::getFirefighterId)
+                    .distinct()
+                    .count();
 
             document.add(table);
 
@@ -223,4 +230,44 @@ public class CardPdfService {
 
         return stream.toByteArray();
     }
+
+    private record CrewRow(String letter, String nick) {}
+
+    private List<CrewRow> buildRows(VehicleCrewResponse vehicle) {
+        CrewMemberResponse driver = findByFunction(vehicle, "Kierowca");
+        CrewMemberResponse commander = findByFunction(vehicle, "Dowódca");
+
+        List<CrewRow> rows = new ArrayList<>();
+
+        if (driver != null && commander != null && driver.getFirefighterId().equals(commander.getFirefighterId())) {
+            rows.add(new CrewRow("K/D", driver.getNick()));
+        } else {
+            if (driver != null) {
+                rows.add(new CrewRow("K", driver.getNick()));
+            }
+            if (commander != null) {
+                rows.add(new CrewRow("D", commander.getNick()));
+            }
+        }
+
+        vehicle.getCrew().stream()
+                .filter(member -> "Strażak".equals(member.getFunctionName()))
+                .map(CrewMemberResponse::getNick)
+                .sorted()
+                .forEach(nick -> rows.add(new CrewRow("R", nick)));
+
+        while (rows.size() < vehicle.getPlaces()) {
+            rows.add(new CrewRow("R", ""));
+        }
+
+        return rows;
+    }
+
+    private CrewMemberResponse findByFunction(VehicleCrewResponse vehicle, String functionName) {
+        return vehicle.getCrew().stream()
+                .filter(member -> functionName.equals(member.getFunctionName()))
+                .findFirst()
+                .orElse(null);
+    }
 }
+

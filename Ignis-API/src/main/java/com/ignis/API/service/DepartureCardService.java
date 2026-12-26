@@ -446,7 +446,8 @@ public class DepartureCardService {
                             vehicleToCard.getId(),
                             vehicleToCard.getGarage().getId(),
                             vehicleToCard.getGarage().getCarOperationalNumber(),
-                            crew
+                            crew,
+                            vehicleToCard.getGarage().getPlaces()
                     );
                 })
                 .toList();

@@ -8,12 +8,14 @@ public class VehicleCrewResponse {
     private Long vehicleId;
     private String operationalName;
     private List<CrewMemberResponse> crew;
+    private Integer places;
 
-    public VehicleCrewResponse(Long vehicleToCardId, Long vehicleId, String operationalName, List<CrewMemberResponse> crew) {
+    public VehicleCrewResponse(Long vehicleToCardId, Long vehicleId, String operationalName, List<CrewMemberResponse> crew, Integer places) {
         this.vehicleToCardId = vehicleToCardId;
         this.vehicleId = vehicleId;
         this.operationalName = operationalName;
         this.crew = crew;
+        this.places = places;
     }
 
     public Long getVehicleToCardId() {
@@ -30,5 +32,9 @@ public class VehicleCrewResponse {
 
     public List<CrewMemberResponse> getCrew() {
         return crew;
+    }
+
+    public Integer getPlaces() {
+        return places;
     }
 }
