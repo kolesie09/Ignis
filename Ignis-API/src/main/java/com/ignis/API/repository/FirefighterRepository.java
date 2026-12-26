@@ -15,5 +15,5 @@ public interface FirefighterRepository extends JpaRepository<Firefighter, Long> 
 
     List<Firefighter> findByFireStationIdAndUserActive(Long fireStationId, boolean active);
 
-
+    Optional<Firefighter> findByResponseToken(String responseToken);
 }
