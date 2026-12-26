@@ -176,12 +176,15 @@ public class DepartureCardService {
 
         EmailSend emailSend = emailSendRepository.save(new EmailSend(emailStatus));
 
-        Long commanderId = request.getCrews()
-                .stream()
-                .filter(crew -> crew.getCommanderId() != null)
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie wskazano dowódcy."))
-                .getCommanderId();
+        Long commanderId = request.getCardCommanderId();
+
+        boolean isVehicleCommander = request.getCrews().stream()
+                .anyMatch(crew -> commanderId.equals(crew.getCommanderId()));
+
+        if (!isVehicleCommander) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Dowódca akcji musi być dowódcą jednego z pojazdów.");
+        }
 
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));
@@ -521,12 +524,15 @@ public class DepartureCardService {
         if (request.getCrews() == null || request.getCrews().isEmpty()) {
             throw new ResourceNotFoundException("Nie wskazano obsady pojazdu.");
         }
-        Long commanderId = request.getCrews()
-                .stream()
-                .filter(crew -> crew.getCommanderId() != null)
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie wskazano dowódcy."))
-                .getCommanderId();
+        Long commanderId = request.getCardCommanderId();
+
+        boolean isVehicleCommander = request.getCrews().stream()
+                .anyMatch(crew -> commanderId.equals(crew.getCommanderId()));
+
+        if (!isVehicleCommander) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Dowódca akcji musi być dowódcą jednego z pojazdów.");
+        }
 
         Firefighter commander = firefighterRepository.findById(commanderId)
                 .orElseThrow(() -> new ResourceNotFoundException(FIREFIGHTER_NOT_FOUND));

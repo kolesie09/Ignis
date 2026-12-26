@@ -7,6 +7,7 @@ import CrewCar from "../../components/DepartureCard/CarCrewCard";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/api";
 import AddItemModal from "../../components/AddItemModal";
+import { countFirefighters } from "../../components/DepartureCard/crewSlots";
 
 const toISODate = (d) => {
   const y = d.getFullYear();
@@ -125,6 +126,8 @@ export default function DepartureCard() {
   const [typeCards, setTypeCards] = useState([]);
   const [typeCard, setTypeCard] = useState("");
 
+  const [cardCommander, setCardCommander] = useState("");
+
   useEffect(() => {
     const fetchDrivers = async () => {
       if (!date) return;
@@ -149,7 +152,6 @@ export default function DepartureCard() {
     fetchDrivers();
   }, [date]);
 
-  // Fetch vehicles on mount
   useEffect(() => {
     const fetchVehicles = async () => {
       try {
@@ -179,7 +181,9 @@ export default function DepartureCard() {
 
           vehicleOptions.forEach((vehicle) => {
             if (!updatedCrews[vehicle.id]) {
-              updatedCrews[vehicle.id] = emptyCrew(vehicle.firefightersCount);
+              updatedCrews[vehicle.id] = emptyCrew(
+                countFirefighters(vehicle.places),
+              );
             }
           });
 
@@ -239,6 +243,21 @@ export default function DepartureCard() {
       [vehicleId]: value,
     }));
   };
+
+  const commanderOptions = useMemo(
+    () =>
+      firefighters.filter((f) =>
+        Object.values(crews).some((crew) => crew.commander === f.value),
+      ),
+    [crews, firefighters],
+  );
+
+  useEffect(() => {
+    const ids = commanderOptions.map((o) => o.value);
+    if (!ids.includes(cardCommander)) {
+      setCardCommander(ids[0] ?? "");
+    }
+  }, [commanderOptions, cardCommander]);
 
   useEffect(() => {
     const fetchFirefighters = async () => {
@@ -723,6 +742,10 @@ export default function DepartureCard() {
       errors.timeArrival = "Podaj godzinę zakończenia.";
     }
 
+    if (!cardCommander) {
+      errors.cardCommander = "Wybierz dowódcę akcji.";
+    }
+
     if (
       date &&
       returnDate &&
@@ -813,6 +836,7 @@ export default function DepartureCard() {
       incidentId: reason ? Number(reason) : null,
       crews: selectedCrews,
       typeCardId: typeCard ? Number(typeCard) : null,
+      cardCommanderId: cardCommander ? Number(cardCommander) : null,
     };
 
     try {
@@ -1081,7 +1105,7 @@ export default function DepartureCard() {
                     teams={firefighters}
                     value={
                       crews[vehicle.id] ||
-                      emptyCrew(Math.max(Number(vehicle.places) - 2, 0))
+                      emptyCrew(countFirefighters(vehicle.places))
                     }
                     onChange={(value) => handleChangeCrew(vehicle.id, value)}
                     places={vehicle.places}
@@ -1102,6 +1126,17 @@ export default function DepartureCard() {
           </CardBody>
         </Card>
         <div className="lg:col-span-3 flex justify-end">
+          <div className="w-80 mr-3">
+            <SelectInput
+              value={cardCommander}
+              onChange={setCardCommander}
+              options={commanderOptions}
+              label="Dowódca akcji: "
+              placeholder="— najpierw wybierz dowódców pojazdów —"
+              required
+              error={formErrors.cardCommander}
+            />
+          </div>
           <button
             type="button"
             onClick={handleSaveDepartureCard}

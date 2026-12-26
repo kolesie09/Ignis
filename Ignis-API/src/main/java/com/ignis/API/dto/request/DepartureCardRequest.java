@@ -51,5 +51,6 @@ public class DepartureCardRequest {
     @NotNull(message = "Wybierz typ karty.")
     private Long typeCardId;
 
-   
+   @NotNull(message = "Wybierz dowódcę akcji.")
+   private Long cardCommanderId;
 }
