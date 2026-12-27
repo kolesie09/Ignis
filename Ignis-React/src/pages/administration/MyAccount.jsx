@@ -88,6 +88,20 @@ export default function MyAccount() {
     }
   };
 
+  const copyLink = async () => {
+    if (!navigator.clipboard) {
+      alert("Nie można skopiować. Przytrzymaj link palcem i skopiuj ręcznie.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(responseLink);
+      alert("Skopiowano link.");
+    } catch (error) {
+      console.error("Błąd kopiowania:", error);
+      alert("Nie można skopiować. Przytrzymaj link palcem i skopiuj ręcznie.");
+    }
+  };
   const responseLink = responseToken
     ? window.location.origin + "/jade/" + responseToken
     : null;
@@ -148,14 +162,11 @@ export default function MyAccount() {
           jedziesz do remizy
         </p>
         <p>
-          <span className="font-semibold">Token: </span>{" "}
-          {responseToken ?? "Nie ma jeszcze linku"}
+          <span className="font-semibold">Link: </span>{" "}
+          {responseToken ? responseLink : "Nie ma jeszcze linku"}
         </p>
         {responseToken && (
-          <Button
-            className="mt-4 mr-2"
-            onClick={() => navigation.clipboard.writeText(responseLink)}
-          >
+          <Button className="mt-4 mr-2" onClick={copyLink}>
             Kopiuj link
           </Button>
         )}
