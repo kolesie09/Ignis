@@ -1,5 +1,8 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
+import FireTruckIcon from "@material-symbols/svg-400/outlined/fire_truck-fill.svg?react";
+import PersonShieldIcon from "@material-symbols/svg-400/outlined/person_shield-fill.svg?react";
+import PersonIcon from "@material-symbols/svg-400/outlined/person-fill.svg?react";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export default function DepartureBoard() {
@@ -66,14 +69,25 @@ export default function DepartureBoard() {
             >
               <span className="flex-1 font-semibold">{r.firefighterName}</span>
               {r.commander && (
-                <span className="rounded-lg bg-amber-600 px-3 py-1 text-lg">
-                  Dowódca
-                </span>
+                <RoleBadge
+                  icon={PersonShieldIcon}
+                  label="Dowódca"
+                  className="bg-red-600 text-white"
+                />
               )}
               {r.driver && (
-                <span className="rounded-lg bg-blue-600 px-3 py-1 text-lg">
-                  Kierowca
-                </span>
+                <RoleBadge
+                  icon={FireTruckIcon}
+                  label="Kierowca"
+                  className="bg-green-600 text-white"
+                />
+              )}
+              {!r.commander && !r.driver && (
+                <RoleBadge
+                  icon={PersonIcon}
+                  label="Ratownik"
+                  className="bg-blue-600 text-white"
+                />
               )}
               <span className="text-zinc-400">
                 {r.respondedAt.slice(11, 16)}
@@ -94,5 +108,16 @@ function CountTile({ label, value, warnIfZero }) {
       <p className="text-xl uppercase tracking-wide text-zinc-400">{label}</p>
       <p className={`text-7xl font-bold ${color}`}>{value}</p>
     </div>
+  );
+}
+
+function RoleBadge({ icon: Icon, label, className }) {
+  return (
+    <span
+      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-2xl font-bold ${className}`}
+    >
+      <Icon className="h-8 w-8 fill-current" />
+      {label}
+    </span>
   );
 }
