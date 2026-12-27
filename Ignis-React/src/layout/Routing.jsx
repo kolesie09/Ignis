@@ -23,6 +23,7 @@ import FirefighterCard from "../pages/settings/FirefighterCard.jsx";
 import VehicleDictionaries from "../pages/settings/VehicleDictionaries.jsx";
 import Vehicles from "../pages/settings/Vehicles.jsx";
 import DepartureResponse from "../pages/public/DepartureResponse.jsx";
+import DepartureBoard from "../pages/public/DepartureBoard.jsx";
 
 export const router = createBrowserRouter([
   // Strony publiczne
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
   {
     path: "/jade/:token",
     element: <DepartureResponse />,
+  },
+  {
+    path: "/tablica/:token",
+    element: <DepartureBoard />,
   },
   // Strony prywatne z AppLayout
   {

@@ -79,7 +79,7 @@ public class DepartureResponseService {
 
     @Transactional
     public DepartureStatusResponse respond(String token){
-        Firefighter firefighter = findByResponseToken(token);
+        Firefighter firefighter = findByResponseTokenWithLock(token);
         DepartureResponse active = findActiveResponse(firefighter);
 
         if(active == null){
@@ -91,7 +91,7 @@ public class DepartureResponseService {
 
     @Transactional
     public DepartureStatusResponse cancel(String token){
-        Firefighter firefighter = findByResponseToken(token);
+        Firefighter firefighter = findByResponseTokenWithLock(token);
         DepartureResponse active = findActiveResponse(firefighter);
 
         if(active != null){
@@ -139,6 +139,11 @@ public class DepartureResponseService {
 
     private Firefighter findByResponseToken(String token){
         return firefighterRepository.findByResponseToken(token)
+        .orElseThrow(() -> new ResourceNotFoundException("Nieprawidłowy link zgłoszenia."));
+    }
+
+    private Firefighter findByResponseTokenWithLock(String token){
+        return firefighterRepository.findWithLockByResponseToken(token)
         .orElseThrow(() -> new ResourceNotFoundException("Nieprawidłowy link zgłoszenia."));
     }
 
