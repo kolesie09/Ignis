@@ -39,7 +39,7 @@ export default function DepartureBoard() {
   const commanderCount = responders.filter((r) => r.commander).length;
 
   return (
-    <div className="min-h-screen bg-zinc-950 p-8 text-zinc-100">
+    <div className="min-h-screen bg-zinc-950 p-4 text-zinc-100 md:p-8">
       <h1 className="mb-8 text-4xl font-bold">
         {board?.fireStationName ?? "Tablica zgłoszeń"}
       </h1>
@@ -50,7 +50,7 @@ export default function DepartureBoard() {
         </div>
       )}
 
-      <div className="mb-8 grid grid-cols-3 gap-6">
+      <div className="mb-8 grid grid-cols-3 gap-3 md:gap-6">
         <CountTile label="Jedzie" value={responders.length} />
         <CountTile label="Kierowcy" value={driverCount} warnIfZero />
         <CountTile label="Dowódcy" value={commanderCount} warnIfZero />
@@ -61,37 +61,39 @@ export default function DepartureBoard() {
           Nikt jeszcze się nie zgłosił
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {responders.map((r) => (
             <li
               key={`${r.firefighterName}-${r.respondedAt}`}
-              className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-4 text-2xl"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-4 text-2xl"
             >
               <span className="flex-1 font-semibold">{r.firefighterName}</span>
-              {r.commander && (
-                <RoleBadge
-                  icon={PersonShieldIcon}
-                  label="Dowódca"
-                  className="bg-red-600 text-white"
-                />
-              )}
-              {r.driver && (
-                <RoleBadge
-                  icon={FireTruckIcon}
-                  label="Kierowca"
-                  className="bg-green-600 text-white"
-                />
-              )}
-              {!r.commander && !r.driver && (
-                <RoleBadge
-                  icon={PersonIcon}
-                  label="Ratownik"
-                  className="bg-blue-600 text-white"
-                />
-              )}
               <span className="text-zinc-400">
                 {r.respondedAt.slice(11, 16)}
               </span>
+              <div className="flex w-full justify-center gap-4">
+                {r.commander && (
+                  <RoleBadge
+                    icon={PersonShieldIcon}
+                    label="Dowódca"
+                    className="bg-red-600 text-white"
+                  />
+                )}
+                {r.driver && (
+                  <RoleBadge
+                    icon={FireTruckIcon}
+                    label="Kierowca"
+                    className="bg-green-600 text-white"
+                  />
+                )}
+                {!r.commander && !r.driver && (
+                  <RoleBadge
+                    icon={PersonIcon}
+                    label="Ratownik"
+                    className="bg-blue-600 text-white"
+                  />
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -104,9 +106,11 @@ function CountTile({ label, value, warnIfZero }) {
   const color = warnIfZero && value === 0 ? "text-red-500" : "text-green-400";
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-center">
-      <p className="text-xl uppercase tracking-wide text-zinc-400">{label}</p>
-      <p className={`text-7xl font-bold ${color}`}>{value}</p>
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-3 text-center md:p-6">
+      <p className="text-sm uppercase text-zinc-400 md:text-xl md:tracking-wide">
+        {label}
+      </p>
+      <p className={`text-5xl font-bold md:text-7xl ${color}`}>{value}</p>
     </div>
   );
 }
