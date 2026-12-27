@@ -26,6 +26,7 @@ export default function DepartureResponse() {
         }
 
         setStatus(await response.json());
+        setError("");
       } catch (error) {
         console.error("Brak połączenia z serwerem: ", error);
         setError("Brak połączenia z serwerem.");

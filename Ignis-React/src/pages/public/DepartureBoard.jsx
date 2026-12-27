@@ -17,6 +17,7 @@ export default function DepartureBoard() {
       }
 
       setBoard(await response.json());
+      setError("");
     } catch (error) {
       console.error("Brak połączenia z serwerem: ", error);
       setError("Brak połączenia z serwerem.");
@@ -25,12 +26,73 @@ export default function DepartureBoard() {
 
   useEffect(() => {
     fetchBoard();
+    const intervalId = setInterval(fetchBoard, 5000);
+
+    return () => clearInterval(intervalId);
   }, [fetchBoard]);
 
+  const responders = board?.responders ?? [];
+  const driverCount = responders.filter((r) => r.driver).length;
+  const commanderCount = responders.filter((r) => r.commander).length;
+
   return (
-    <div>
-      {error && <h2>error</h2>}
-      {board && <pre>{JSON.stringify(board, null, 2)}</pre>}
+    <div className="min-h-screen bg-zinc-950 p-8 text-zinc-100">
+      <h1 className="mb-8 text-4xl font-bold">
+        {board?.fireStationName ?? "Tablica zgłoszeń"}
+      </h1>
+
+      {error && (
+        <div className="mb-6 rounded-lg border border-red-700 bg-red-900/30 p-4 text-xl text-red-300">
+          {error}
+        </div>
+      )}
+
+      <div className="mb-8 grid grid-cols-3 gap-6">
+        <CountTile label="Jedzie" value={responders.length} />
+        <CountTile label="Kierowcy" value={driverCount} warnIfZero />
+        <CountTile label="Dowódcy" value={commanderCount} warnIfZero />
+      </div>
+
+      {responders.length === 0 ? (
+        <p className="text-center text-2xl text-zinc-500">
+          Nikt jeszcze się nie zgłosił
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {responders.map((r) => (
+            <li
+              key={`${r.firefighterName}-${r.respondedAt}`}
+              className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-4 text-2xl"
+            >
+              <span className="flex-1 font-semibold">{r.firefighterName}</span>
+              {r.commander && (
+                <span className="rounded-lg bg-amber-600 px-3 py-1 text-lg">
+                  Dowódca
+                </span>
+              )}
+              {r.driver && (
+                <span className="rounded-lg bg-blue-600 px-3 py-1 text-lg">
+                  Kierowca
+                </span>
+              )}
+              <span className="text-zinc-400">
+                {r.respondedAt.slice(11, 16)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CountTile({ label, value, warnIfZero }) {
+  const color = warnIfZero && value === 0 ? "text-red-500" : "text-green-400";
+
+  return (
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-center">
+      <p className="text-xl uppercase tracking-wide text-zinc-400">{label}</p>
+      <p className={`text-7xl font-bold ${color}`}>{value}</p>
     </div>
   );
 }
