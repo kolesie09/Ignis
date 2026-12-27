@@ -8,6 +8,7 @@ export default function MyAccount() {
   const [firefighter, setFirefighter] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [responseToken, setResponseToken] = useState(null);
 
   useEffect(() => {
     const fetchCurrentFirefighter = async () => {
@@ -30,6 +31,26 @@ export default function MyAccount() {
     };
 
     fetchCurrentFirefighter();
+  }, []);
+
+  useEffect(() => {
+    const fetchMyToken = async () => {
+      try {
+        const response = await apiFetch("/api/departure-responses/my-token");
+
+        if (!response.ok) {
+          console.error("Nie udało się pobrać danych użytkownika");
+          return;
+        }
+
+        const data = await response.json();
+        setResponseToken(data.token);
+      } catch (error) {
+        console.error("Błąd pobierania danych użytkownika:", error);
+      }
+    };
+
+    fetchMyToken();
   }, []);
 
   const formatRole = (role) => {
@@ -77,6 +98,12 @@ export default function MyAccount() {
           <p>
             <span className="font-semibold">Jednostka:</span>{" "}
             {firefighter.fireStation}
+          </p>
+          <p>
+            <span className="font-semibold">Token: </span>{" "}
+            {responseToken
+              ? window.location.origin + "/jade/" + responseToken
+              : " "}
           </p>
           <p>
             <span className="font-semibold">Rola:</span>{" "}
