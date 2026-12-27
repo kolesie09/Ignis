@@ -86,16 +86,10 @@ export default function Sidebar({ open, onOpenChange }) {
             <SidebarItem
               label="Administacja"
               icon={Archive}
-              to={"/"} // Zmieniono z "/home" – jeśli ma prowadzić do głównej prywatnej strony
+              to={"/"}
               subItems={[
-                ...(hasAnyRole(["ROLE_F"])
-                  ? [
-                      {
-                        label: "Dane osobowe",
-                        to: "/administration/myaccount",
-                      },
-                    ]
-                  : []), // Zmieniono z "/administration/myaccount"
+                { label: "Dane osobowe", to: "/administration/myaccount" },
+
                 { label: "Składki", to: "administration/membershipfees" },
               ]}
               onNavigate={() => onOpenChange(false)}

@@ -53,6 +53,30 @@ export default function MyAccount() {
     fetchMyToken();
   }, []);
 
+  const generateMyToken = async () => {
+    if (
+      responseToken &&
+      !window.confirm("Stary link przestanie działać. Kontynuować?")
+    ) {
+      return;
+    }
+    try {
+      const response = await apiFetch("/api/departure-responses/my-token", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        console.error("Nie udało się pobrać danych ");
+        return;
+      }
+
+      const data = await response.json();
+      setResponseToken(data.token);
+    } catch (error) {
+      console.error("Błąd pobierania danych :", error);
+    }
+  };
+
   const formatRole = (role) => {
     switch (role) {
       case "ROLE_ADMIN":
@@ -64,6 +88,9 @@ export default function MyAccount() {
     }
   };
 
+  const responseLink = responseToken
+    ? window.location.origin + "/jade/" + responseToken
+    : null;
   const isAdmin = firefighter?.roles?.includes("ROLE_ADMIN");
 
   if (loading) {
@@ -99,12 +126,7 @@ export default function MyAccount() {
             <span className="font-semibold">Jednostka:</span>{" "}
             {firefighter.fireStation}
           </p>
-          <p>
-            <span className="font-semibold">Token: </span>{" "}
-            {responseToken
-              ? window.location.origin + "/jade/" + responseToken
-              : " "}
-          </p>
+
           <p>
             <span className="font-semibold">Rola:</span>{" "}
             {firefighter.roles?.map(formatRole).join(", ")}
@@ -119,6 +141,28 @@ export default function MyAccount() {
           )}
         </div>
       )}
+      <div className="mt-4 rounded-lg border border-gray-700 bg-gray-800 p-6 shadow">
+        <h2>Link zgłoszenia do wyjazdu</h2>
+        <p>
+          Dodaj ten link do ekranu głównego telefonu. Kliknięcie oznacza, że
+          jedziesz do remizy
+        </p>
+        <p>
+          <span className="font-semibold">Token: </span>{" "}
+          {responseToken ?? "Nie ma jeszcze linku"}
+        </p>
+        {responseToken && (
+          <Button
+            className="mt-4 mr-2"
+            onClick={() => navigation.clipboard.writeText(responseLink)}
+          >
+            Kopiuj link
+          </Button>
+        )}
+        <Button className="mt-4 mr-2" onClick={() => generateMyToken()}>
+          {responseToken ? "Wygeneruj nowy link" : "Wygeneruj link"}
+        </Button>
+      </div>
     </div>
   );
 }
