@@ -22,6 +22,7 @@ import Invitations from "../pages/settings/Invitations.jsx";
 import FirefighterCard from "../pages/settings/FirefighterCard.jsx";
 import VehicleDictionaries from "../pages/settings/VehicleDictionaries.jsx";
 import Vehicles from "../pages/settings/Vehicles.jsx";
+import DepartureResponse from "../pages/public/DepartureResponse.jsx";
 
 export const router = createBrowserRouter([
   // Strony publiczne
@@ -32,6 +33,10 @@ export const router = createBrowserRouter([
   {
     path: "/register",
     element: <Register />,
+  },
+  {
+    path: "/jade/:token",
+    element: <DepartureResponse />,
   },
   // Strony prywatne z AppLayout
   {
