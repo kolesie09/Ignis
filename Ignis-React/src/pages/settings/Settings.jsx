@@ -21,6 +21,7 @@ const settingsItems = [
     description: "Podstawowe informacje o jednostce OSP.",
     icon: Building2,
     to: "/settings/fire-stations",
+    superAdminOnly: true,
   },
   {
     title: "Zaproszenia",
