@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Card, CardBody } from "../../components/Card";
 import { Menu, MenuButton, MenuItems, MenuItem } from "@headlessui/react";
 import { MoreVertical, Signature } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { apiFetch } from "../../api/api";
 import SignatureModal from "../../components/SignatureModal";
 import { useCardSigning } from "../../hooks/useCardSigning";
 import { downloadCardPdf } from "../../api/downloadCardPdf";
+import { formatDateRange } from "../../utils/formatDate";
 
 export default function History() {
   const navigate = useNavigate();
@@ -76,6 +77,7 @@ export default function History() {
                   <th className="py-3 pr-6">Dowódca</th>
                   <th className="py-3 pr-6">Godziny</th>
                   <th className="py-3 pr-6">Data wyjazdu</th>
+                  <th className="py-3 pr-6">Pojazdy</th>
                   <th className="py-3 pr-6 text-center">Podpis</th>
                   <th className="py-3 pr-5 text-right"></th>
                 </tr>
@@ -92,9 +94,12 @@ export default function History() {
                   >
                     <td className="py-3 pl-5 pr-6">
                       <div className="flex flex-col">
-                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                        <Link
+                          to={`/documents/history/card/${r.id}`}
+                          className="font-medium text-zinc-900 dark:text-zinc-100 hover:underline"
+                        >
                           Karta wyjazdu nr {r.departureNumber}
-                        </span>
+                        </Link>
                         <span className="text-xs text-zinc-500 dark:text-zinc-400">
                           {r.placeName} • {r.incidentName} • {r.typeCardName}
                         </span>
@@ -105,10 +110,16 @@ export default function History() {
                     </td>
                     <td className="py-3 pr-6 text-zinc-900 dark:text-zinc-100">
                       {r.hourDeparture?.slice(0, 5)} -{" "}
-                      {r.hourReturn?.slice(0, 5)}{" "}
+                      {r.hourReturn?.slice(0, 5)}
+                      {" ("}
+                      {r.durationHours}
+                      {" h)"}
                     </td>
                     <td className="py-3 pr-6 text-zinc-900 dark:text-zinc-100">
-                      {r.departureDate}
+                      {formatDateRange(r.departureDate, r.returnDate)}
+                    </td>
+                    <td className="py-3 pr-6 text-zinc-900 dark:text-zinc-100">
+                      {r.vehicles.join(", ")}
                     </td>
                     <td className="py-3 pr-6">
                       <span

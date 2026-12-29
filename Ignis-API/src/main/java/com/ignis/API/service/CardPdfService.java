@@ -3,8 +3,6 @@ package com.ignis.API.service;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -55,12 +53,7 @@ public class CardPdfService {
     return cell;
     }
 
-    private long countHours(DepartureCardDetailsResponse card) {
-        LocalDateTime start = LocalDateTime.of(card.getDepartureDate(), card.getHourDeparture());
-        LocalDateTime end = LocalDateTime.of(card.getReturnDate(), card.getHourReturn());
-        long minutes = Duration.between(start, end).toMinutes();
-        return (minutes + 59) / 60;
-    }
+   
 
     @Transactional(readOnly = true)
     public byte[] generateCardPdf(Long cardId, Long fireStationId) {
@@ -139,7 +132,7 @@ public class CardPdfService {
             table.addCell(peopleHeader);
             table.addCell(centerCell("Czas udziału w działaniach", cellFont));
 
-            long hours = countHours(card);
+            long hours = cardEntity.getDurationHours();
 
             List<List<CrewRow>> vehicleRows = card.getVehicles().stream()
                     .map(this::buildRows)

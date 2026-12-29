@@ -378,10 +378,18 @@ public class DepartureCardService {
             boolean signed = card.getSignedAt() != null;
             boolean canSign = !signed && login.equals(card.getCommander().getUser().getLogin());
 
+            List<VehicleToCard> vehicleToCards = vehicleToCardRepository.findByCardId(card.getId());
+
+             List<String> vehicles = vehicleToCards.stream()
+                    .map(VehicleToCard::getGarage)
+                    .map(Garage::getCarOperationalNumber)
+                    .toList();
+
             return new DepartureCardHistoryResponse(
                     card.getId(),
                     card.getDepartureNumber(),
                     card.getDepartureDate(),
+                    card.getReturnDate(),
                     card.getDepartureTime(),
                     card.getReturnTime(),
                     placeName,
@@ -389,7 +397,9 @@ public class DepartureCardService {
                     commanderName,
                     typeCardName,
                     signed,
-                    canSign
+                    canSign,
+                    card.getDurationHours(),
+                    vehicles
             );
         
     }

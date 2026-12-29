@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Building2, Plus } from "lucide-react";
 import AddItemModal from "../../components/AddItemModal";
 import { apiFetch } from "../../api/api.js";
+import { formatDate } from "../../utils/formatDate.js";
 
 // Pusty formularz – używany na starcie i do wyczyszczenia pól po zapisie.
 // Wszystkie wartości to "" (a nie null), bo pola są kontrolowane przez React.
@@ -170,16 +171,6 @@ export default function FireStations() {
     } finally {
       setSaving(false);
     }
-  };
-
-  // "1945-05-12" -> "12.05.1945".
-  // T00:00:00 wymusza czas lokalny – bez tego data mogłaby się przesunąć o dzień.
-  const formatDate = (date) => {
-    if (!date) {
-      return "Brak danych";
-    }
-
-    return new Date(`${date}T00:00:00`).toLocaleDateString("pl-PL");
   };
 
   const handleAddMunicipality = async () => {

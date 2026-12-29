@@ -1,5 +1,6 @@
 package com.ignis.API.entity;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -126,5 +127,17 @@ public class Card {
     public void sign(){
         this.signedAt = LocalDateTime.now();
     }
+
+    public long getDurationHours(){
+
+        LocalDateTime start = LocalDateTime.of(departureDate,departureTime);
+        LocalDateTime end = LocalDateTime.of(returnDate, returnTime);
+
+        long minutes = Duration.between(start, end).toMinutes();
+
+        return (minutes + 59) / 60;
+    }
+
+
 
 }

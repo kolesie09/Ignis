@@ -2,29 +2,35 @@ package com.ignis.API.dto.response;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
+import lombok.Getter;
+@Getter
 public class DepartureCardHistoryResponse {
 
     private Long id;
     private Integer departureNumber;
     private LocalDate departureDate;
+    private LocalDate returnDate;
     private LocalTime hourDeparture;
     private LocalTime hourReturn;
-
     private String placeName;
     private String incidentName;
     private String commanderName;
     private String typeCardName;
     private boolean signed;
     private boolean canSign;
+    private long durationHours;
+    private List<String> vehicles;
 
-    public DepartureCardHistoryResponse() {
+    protected DepartureCardHistoryResponse() {
     }
 
     public DepartureCardHistoryResponse(
             Long id,
             Integer departureNumber,
             LocalDate departureDate,
+            LocalDate returnDate,
             LocalTime hourDeparture,
             LocalTime hourReturn,
             String placeName,
@@ -32,11 +38,14 @@ public class DepartureCardHistoryResponse {
             String commanderName,
             String typeCardName,
             boolean signed,
-            boolean canSign
+            boolean canSign,
+            long durationHours,
+            List<String> vehicles
     ) {
         this.id = id;
         this.departureNumber = departureNumber;
         this.departureDate = departureDate;
+        this.returnDate = returnDate;
         this.hourDeparture = hourDeparture;
         this.hourReturn = hourReturn;
         this.placeName = placeName;
@@ -45,49 +54,9 @@ public class DepartureCardHistoryResponse {
         this.typeCardName = typeCardName;
         this.signed = signed;
         this.canSign = canSign;
+        this.durationHours = durationHours;
+        this.vehicles = vehicles;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Integer getDepartureNumber() {
-        return departureNumber;
-    }
-
-    public LocalDate getDepartureDate() {
-        return departureDate;
-    }
-
-    public LocalTime getHourDeparture() {
-        return hourDeparture;
-    }
-
-    public LocalTime getHourReturn() {
-        return hourReturn;
-    }
-
-    public String getPlaceName() {
-        return placeName;
-    }
-
-    public String getIncidentName() {
-        return incidentName;
-    }
-
-    public String getCommanderName() {
-        return commanderName;
-    }
-
-    public String getTypeCardName() {
-        return typeCardName;
-    }
-
-    public boolean isSigned(){
-        return signed;
-    }
-
-    public boolean isCanSign(){
-        return canSign;
-    }
+    
 }
