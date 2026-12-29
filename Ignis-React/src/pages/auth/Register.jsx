@@ -96,7 +96,7 @@ function Register({ handleSwitchToLogin }) {
       }
 
       setSuccess(
-        "Konto zostało zarejestrowane. Oczekuj na potwierdzenie przez admina",
+        "Konto zostało zarejestrowane. Oczekuj na potwierdzenie przez admina lub naczelnika",
       );
     } catch (error) {
       setError(error.message);

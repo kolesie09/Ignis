@@ -527,7 +527,7 @@ export default function FireStations() {
       </main>
       <AddItemModal
         open={municipalityModalOpen}
-        title="Dodaj gmine"
+        title="Dodaj gminę"
         label="Nazwa gminy"
         placeholder="Np. Barlinek"
         value={newMunicipalityName}

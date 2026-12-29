@@ -4,9 +4,11 @@ import FireTruckIcon from "@material-symbols/svg-400/outlined/fire_truck-fill.sv
 import PersonShieldIcon from "@material-symbols/svg-400/outlined/person_shield-fill.svg?react";
 import PersonIcon from "@material-symbols/svg-400/outlined/person-fill.svg?react";
 const API_URL = import.meta.env.VITE_API_URL;
+import { useAutoReloadOnNewVersion } from "../../hooks/useAutoReloadOnNewVersion";
 
 export default function DepartureBoard() {
   const { token } = useParams();
+  useAutoReloadOnNewVersion();
   const [board, setBoard] = useState(null);
   const [error, setError] = useState("");
 
