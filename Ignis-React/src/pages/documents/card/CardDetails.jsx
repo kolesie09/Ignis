@@ -58,10 +58,10 @@ export default function CardDetails() {
   return (
     <Card>
       <CardBody className="p-6 text-zinc-100">
-        <div className="flex justify-between">
+        <div className="mb-5 flex justify-between">
           <button
             onClick={() => navigate("/documents/history")}
-            className="mb-5 rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className=" rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             ← Wróć do historii
           </button>
@@ -89,7 +89,7 @@ export default function CardDetails() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <InfoItem
-              label="Data wyjazdu"
+              label="Data"
               value={formatDateRange(card.departureDate, card.returnDate)}
             />
             <InfoItem
