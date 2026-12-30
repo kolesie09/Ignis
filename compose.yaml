@@ -11,6 +11,11 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - db-data:/var/lib/mysql
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
   api:
     build: ./Ignis-API
     restart: unless-stopped
@@ -22,10 +27,16 @@ services:
       FRONTEND_URL: https://ignis.center
       CORS_ALLOWED_ORIGINS: https://ignis.center
       TZ: Europe/Warsaw
+      SPRING_JPA_SHOW_SQL: "false"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       - db
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
   web:
     build: ./Ignis-React
     restart: unless-stopped
@@ -37,5 +48,10 @@ services:
     volumes:
       - /var/www/certbot:/var/www/certbot:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 volumes:
   db-data:
