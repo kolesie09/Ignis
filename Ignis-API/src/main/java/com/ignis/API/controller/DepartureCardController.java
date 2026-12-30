@@ -79,7 +79,7 @@ public class DepartureCardController {
             Authentication authentication) {
 
         FireStation fireStation = fireStationService.resolveFireStation(authentication, fireStationId);
-        return ResponseEntity.ok(departureCardService.getCardDetails(id, fireStation.getId()));
+        return ResponseEntity.ok(departureCardService.getCardDetails(id, fireStation.getId(), authentication.getName()));
     }
 
     @PostMapping("/{id}/revision")

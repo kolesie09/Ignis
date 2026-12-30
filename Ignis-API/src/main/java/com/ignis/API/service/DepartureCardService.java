@@ -405,7 +405,7 @@ public class DepartureCardService {
     }
 
     // Metoda do pobierania szczegółów karty wyjazdu
-    public DepartureCardDetailsResponse getCardDetails(Long cardId, Long fireStationId) {
+    public DepartureCardDetailsResponse getCardDetails(Long cardId, Long fireStationId, String login) {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono karty wyjazdu."));
 
@@ -434,6 +434,11 @@ public class DepartureCardService {
         String createdByName = card.getCreatedBy().getUser().getName()
                 + " "
                 + card.getCreatedBy().getUser().getLastName();
+        
+        boolean signed = card.getSignedAt() != null;
+        
+       
+        boolean canSign = !signed && card.getCommander().getUser().getLogin().equals(login);
 
         List<VehicleCrewResponse> vehicleCrews = vehicleToCardRepository
                 .findByCardId(card.getId())
@@ -472,7 +477,7 @@ public class DepartureCardService {
                 city.getId(),
                 cityName,
                 street == null ? null : street.getId(),
-                street == null ? null : street.getName(),
+                streetName,
                 incidentType.getId(),
                 incidentType.getName(),
                 incident.getId(),
@@ -483,7 +488,11 @@ public class DepartureCardService {
                 card.getCommander().getId(),
                 createdByName,
                 vehicleCrews,
-                card.getTrip()
+                card.getTrip(),
+                card.getDurationHours(),
+                signed,
+                canSign
+
         );
     }
     

@@ -29,6 +29,9 @@ public class DepartureCardDetailsResponse {
     private Long commanderId;
     private String createdByName;
     private Integer trip;
+    private long durationHours;
+    private boolean signed;
+    private boolean canSign;
 
     private List<VehicleCrewResponse> vehicles;
 
@@ -53,7 +56,10 @@ public class DepartureCardDetailsResponse {
             Long commanderId,
             String createdByName,
             List<VehicleCrewResponse> vehicles,
-            Integer trip
+            Integer trip,
+            long durationHours,
+            boolean signed,
+            boolean canSign
     ) {
         this.id = id;
         this.departureNumber = departureNumber;
@@ -76,8 +82,9 @@ public class DepartureCardDetailsResponse {
         this.createdByName = createdByName;
         this.vehicles = vehicles;
         this.trip = trip;
+        this.durationHours = durationHours;
+        this.signed = signed;
+        this.canSign = canSign;
     }
-
-   
 
 }

@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { apiFetch } from "../../../api/api";
 import { Card, CardBody } from "../../../components/Card";
+import { formatDateRange } from "../../../utils/formatDate";
+import DownloadPdfButton from "../../../components/DownloadPdfButton";
+import SignCardButton from "../../../components/SignCardButton";
 
 export default function CardDetails() {
   const { id } = useParams();
@@ -10,27 +13,26 @@ export default function CardDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchCard = async () => {
-      try {
-        const response = await apiFetch(`/api/departure-cards/${id}`);
+  const fetchCard = useCallback(async () => {
+    try {
+      const response = await apiFetch(`/api/departure-cards/${id}`);
 
-        if (!response.ok) {
-          throw new Error("Nie udało się pobrać szczegółów karty.");
-        }
-
-        const data = await response.json();
-        console.log("CARD DETAILS:", data);
-        setCard(data);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać szczegółów karty.");
       }
-    };
 
-    fetchCard();
+      const data = await response.json();
+      setCard(data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
+
+  useEffect(() => {
+    fetchCard();
+  }, [fetchCard]);
 
   if (loading) {
     return <p className="p-5 text-center">Ładowanie szczegółów karty...</p>;
@@ -56,12 +58,21 @@ export default function CardDetails() {
   return (
     <Card>
       <CardBody className="p-6 text-zinc-100">
-        <button
-          onClick={() => navigate("/documents/history")}
-          className="mb-5 rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-        >
-          ← Wróć do historii
-        </button>
+        <div className="flex justify-between">
+          <button
+            onClick={() => navigate("/documents/history")}
+            className="mb-5 rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            ← Wróć do historii
+          </button>
+          <div className="flex gap-2">
+            <DownloadPdfButton card={card} />
+            {card.canSign && (
+              <SignCardButton card={card} onSigned={fetchCard} />
+            )}
+          </div>
+        </div>
+
         <div className="mb-8 border-b border-zinc-200 pb-5 dark:border-zinc-800">
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Szczegóły dokumentu
@@ -77,15 +88,18 @@ export default function CardDetails() {
           </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <InfoItem label="Data wyjazdu" value={card.departureDate} />
+            <InfoItem
+              label="Data wyjazdu"
+              value={formatDateRange(card.departureDate, card.returnDate)}
+            />
             <InfoItem
               label="Godziny"
-              value={`${card.hourDeparture?.slice(0, 5)} - ${card.hourReturn?.slice(0, 5)}`}
+              value={`${card.hourDeparture?.slice(0, 5)} - ${card.hourReturn?.slice(0, 5)} (${card.durationHours} h)`}
             />
+            <InfoItem label="Typ karty" value={card.typeCardName} />
             <InfoItem label="Miejscowość" value={card.cityName} />
             <InfoItem label="Ulica" value={card.streetName || "Brak"} />
             <InfoItem label="Zdarzenie" value={card.incidentName} />
-            <InfoItem label="Typ karty" value={card.typeCardName} />
             <InfoItem label="Dowódca" value={card.commanderName} />
             <InfoItem label="Utworzył" value={card.createdByName} />
           </div>

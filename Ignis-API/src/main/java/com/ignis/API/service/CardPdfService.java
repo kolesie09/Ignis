@@ -57,7 +57,7 @@ public class CardPdfService {
 
     @Transactional(readOnly = true)
     public byte[] generateCardPdf(Long cardId, Long fireStationId) {
-        DepartureCardDetailsResponse card = departureCardService.getCardDetails(cardId, fireStationId);
+        DepartureCardDetailsResponse card = departureCardService.getCardDetails(cardId, fireStationId, null);
         Card cardEntity = cardRepository.findById(cardId).orElseThrow();
         String signature = cardEntity.getSignedAt() != null
         ? cardEntity.getCommander().getUser().getSignature()
