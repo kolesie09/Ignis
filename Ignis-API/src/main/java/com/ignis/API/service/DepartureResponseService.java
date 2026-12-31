@@ -48,6 +48,7 @@ public class DepartureResponseService {
         return new TokenResponse(findFireStation(fireStationId).getBoardToken());
     }
 
+    @Transactional(readOnly = true)
     public DepartureStatusResponse getStatus(String token){
         Firefighter firefighter = findByResponseToken(token);
         return toStatus(firefighter, findActiveResponse(firefighter));
@@ -106,6 +107,14 @@ public class DepartureResponseService {
         FireStation fireStation = fireStationRepository.findByBoardToken(token)
             .orElseThrow(() -> new ResourceNotFoundException("Nieprawidłowy link tablicy."));
 
+        List<BoardEntryResponse> entries = buildEntries(fireStation);
+        
+
+        return new BoardResponse(fireStation.getName(), entries);
+    }
+
+    
+    private List<BoardEntryResponse> buildEntries(FireStation fireStation){
         LocalDateTime since = LocalDateTime.now().minusMinutes(RESPONSE_VALID_MINUTES);
 
         List<DepartureResponse> responses = departureResponseRepository.findByFirefighterFireStationIdAndCancelledAtIsNullAndRespondedAtAfterOrderByRespondedAtAsc(fireStation.getId(), since);
@@ -120,7 +129,7 @@ public class DepartureResponseService {
             .stream()
             .collect(Collectors.toSet());
 
-        List<BoardEntryResponse> entries = responses.stream()
+        return responses.stream()
         .map(r -> {
             Firefighter firefighter = r.getFirefighter();
             Long firefighterId = firefighter.getId();
@@ -134,7 +143,6 @@ public class DepartureResponseService {
         })
         .toList();
 
-        return new BoardResponse(fireStation.getName(), entries);
     }
 
     private Firefighter findByResponseToken(String token){
@@ -155,7 +163,11 @@ public class DepartureResponseService {
     }
 
     private DepartureStatusResponse toStatus(Firefighter firefighter, DepartureResponse active){
-        return new DepartureStatusResponse(fullName(firefighter), active != null, active != null ? active.getRespondedAt():null);
+        List<BoardEntryResponse> entries = buildEntries(firefighter.getFireStation());
+
+        long driverCount = entries.stream().filter(BoardEntryResponse::driver).count();
+        long commanderCount = entries.stream().filter(BoardEntryResponse::commander).count();
+        return new DepartureStatusResponse(fullName(firefighter), active != null, active != null ? active.getRespondedAt():null, entries.size(), driverCount, commanderCount);
     }
 
     private String fullName(Firefighter firefighter){

@@ -5,6 +5,7 @@ import PersonShieldIcon from "@material-symbols/svg-400/outlined/person_shield-f
 import PersonIcon from "@material-symbols/svg-400/outlined/person-fill.svg?react";
 const API_URL = import.meta.env.VITE_API_URL;
 import { useAutoReloadOnNewVersion } from "../../hooks/useAutoReloadOnNewVersion";
+import CountTile from "../../components/CountTile";
 
 export default function DepartureBoard() {
   const { token } = useParams();
@@ -109,19 +110,6 @@ export default function DepartureBoard() {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function CountTile({ label, value, warnIfZero }) {
-  const color = warnIfZero && value === 0 ? "text-red-500" : "text-green-400";
-
-  return (
-    <div className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900 p-3 md:p-1">
-      <p className="text-sm uppercase text-zinc-400 md:tracking-wide">
-        {label}
-      </p>
-      <p className={`text-5xl font-bold md:text-3xl ${color}`}>{value}</p>
     </div>
   );
 }
